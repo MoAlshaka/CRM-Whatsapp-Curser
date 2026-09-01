@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'name' => 'WhatsApp CRM',
+    'tagline' => 'Integrated sales management system',
+    'sales_system' => 'Sales management system',
+    'tenant_workspace' => 'Company workspace',
+    'platform_admin' => 'Platform admin',
+    'dashboard' => 'Dashboard',
+    'dashboard_subtitle' => 'Welcome, here is your activity summary for today',
+    'platform_dashboard' => 'Platform dashboard',
+    'platform_subtitle' => 'SaaS platform overview',
+    'inbox' => 'Inbox',
+    'contacts' => 'Contacts',
+    'orders' => 'Orders',
+    'tenants' => 'Tenants',
+    'plans' => 'Plans',
+    'kpi_leads' => 'Total leads',
+    'kpi_conversations' => 'Open conversations',
+    'kpi_orders' => 'Orders',
+    'kpi_revenue' => 'Revenue',
+    'kpi_tenants' => 'Total tenants',
+    'kpi_active_subscriptions' => 'Active subscriptions',
+    'kpi_mrr' => 'MRR',
+    'kpi_failed_jobs' => 'Failed jobs',
+];

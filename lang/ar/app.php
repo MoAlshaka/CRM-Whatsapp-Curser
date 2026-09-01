@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'name' => 'WhatsApp CRM',
+    'tagline' => 'نظام إدارة المبيعات المتكامل',
+    'sales_system' => 'نظام إدارة المبيعات',
+    'tenant_workspace' => 'مساحة عمل الشركة',
+    'platform_admin' => 'إدارة المنصة',
+    'dashboard' => 'لوحة التحكم',
+    'dashboard_subtitle' => 'مرحباً، هذا ملخص نشاطك اليوم',
+    'platform_dashboard' => 'لوحة المنصة',
+    'platform_subtitle' => 'نظرة عامة على المنصة SaaS',
+    'inbox' => 'صندوق الوارد',
+    'contacts' => 'جهات الاتصال',
+    'orders' => 'الطلبات',
+    'tenants' => 'الشركات',
+    'plans' => 'الباقات',
+    'kpi_leads' => 'إجمالي Leads',
+    'kpi_conversations' => 'محادثات مفتوحة',
+    'kpi_orders' => 'الطلبات',
+    'kpi_revenue' => 'الإيرادات',
+    'kpi_tenants' => 'إجمالي الشركات',
+    'kpi_active_subscriptions' => 'اشتراكات نشطة',
+    'kpi_mrr' => 'MRR',
+    'kpi_failed_jobs' => 'Failed Jobs',
+];
