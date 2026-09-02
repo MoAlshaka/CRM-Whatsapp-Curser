@@ -3,8 +3,12 @@
 use Illuminate\Support\Facades\Route;
 
 Route::livewire('/dashboard', 'app.dashboard.overview')->name('dashboard');
+Route::livewire('/contacts', 'app.contacts.index')->name('contacts');
+Route::livewire('/leads', 'app.leads.board')->name('leads');
 
-// Sprint 2+ routes
-Route::view('/inbox', 'pages.placeholder', ['title' => 'Inbox'])->name('inbox');
-Route::view('/contacts', 'pages.placeholder', ['title' => 'Contacts'])->name('contacts');
-Route::view('/orders', 'pages.placeholder', ['title' => 'Orders'])->name('orders');
+Route::livewire('/inbox', 'app.inbox.index')->name('inbox');
+Route::livewire('/orders', 'app.orders.index')->name('orders');
+Route::livewire('/products', 'app.products.index')->name('products');
+Route::livewire('/billing', 'app.billing.index')->name('billing');
+Route::livewire('/team', 'app.team.index')->name('team');
+Route::livewire('/reports', 'app.reports.index')->name('reports');

@@ -23,6 +23,7 @@ Create MySQL database `whatsapp_crm`, then:
 
 ```bash
 php artisan migrate
+php artisan db:seed
 npm install
 npm run build
 php artisan serve
@@ -35,6 +36,15 @@ Open:
 - Platform dashboard: `http://127.0.0.1:8000/ar/platform/dashboard`
 
 For XAMPP Apache, point the vhost/document root to `/public`.
+
+## Demo accounts (after `db:seed`)
+
+| Role | Email | Password |
+|------|-------|----------|
+| Platform Admin | `admin@platform.local` | `password` |
+| Tenant Owner (Demo) | `owner@demo.local` | `password` |
+
+Register a new company at `/ar/register` — creates tenant, default settings (EGP, Cairo, VAT 14%), trial subscription, and Owner role.
 
 ## Reverb (WebSockets)
 
@@ -59,5 +69,11 @@ Runs server, queue, logs, and Vite concurrently.
 
 ## Sprint status
 
-- **Sprint 0:** Foundation (this commit) — layouts, design system, i18n, login UI
-- **Sprint 1+:** Auth, tenancy, CRM, WhatsApp, billing — see plan
+- **Sprint 0:** Foundation — layouts, design system, i18n, login UI
+- **Sprint 1:** Auth, multi-tenancy, RBAC (tenant-scoped), tenant settings, register flow, seeders
+- **Sprint 3:** Leads, Pipeline board, stage history, GlobalSearch for leads, REST API
+- **Sprint 4:** WhatsApp webhook, Inbox, Reverb, 24h messaging window
+- **Sprint 5:** Products, Categories, Orders, Inventory, Status workflow
+- **Sprint 6:** Dashboard KPIs (tenant + platform), Billing overview, plan usage limits
+- **Sprint 7:** Team management, Tenant reports, Platform tenants list + suspend/activate
+- **Sprint 8+:** Online billing/payments — see plan

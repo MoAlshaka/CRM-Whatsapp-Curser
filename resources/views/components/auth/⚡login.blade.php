@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -18,8 +20,50 @@ new #[Layout('layouts.guest')] class extends Component
             'password' => ['required', 'string'],
         ]);
 
-        // Sprint 1: real authentication + redirect logic
-        $this->dispatch('notify', type: 'info', message: __('auth.login_coming_soon'));
+        $throttleKey = 'login:'.strtolower($this->email).'|'.request()->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            $this->addError('email', __('auth.throttle', ['seconds' => $seconds]));
+
+            return;
+        }
+
+        $locale = request()->route('locale') ?? app()->getLocale();
+
+        if (Auth::guard('web')->attempt(
+            ['email' => $this->email, 'password' => $this->password],
+            $this->remember
+        )) {
+            RateLimiter::clear($throttleKey);
+
+            if (request()->hasSession()) {
+                request()->session()->regenerate();
+            }
+
+            $this->redirectRoute('app.dashboard', ['locale' => $locale], navigate: true);
+
+            return;
+        }
+
+        if (Auth::guard('platform')->attempt(
+            ['email' => $this->email, 'password' => $this->password, 'is_active' => true],
+            $this->remember
+        )) {
+            RateLimiter::clear($throttleKey);
+
+            if (request()->hasSession()) {
+                request()->session()->regenerate();
+            }
+
+            $this->redirectRoute('platform.dashboard', ['locale' => $locale], navigate: true);
+
+            return;
+        }
+
+        RateLimiter::hit($throttleKey, 60);
+
+        $this->addError('email', __('auth.failed'));
     }
 };
 ?>
@@ -61,15 +105,12 @@ new #[Layout('layouts.guest')] class extends Component
                 <button type="submit" class="crm-btn-primary" wire:loading.attr="disabled">
                     <span wire:loading.remove wire:target="login">{{ __('auth.login') }}</span>
                     <span wire:loading wire:target="login">{{ __('auth.logging_in') }}</span>
-                    <svg wire:loading.remove wire:target="login" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-                    </svg>
                 </button>
             </form>
 
             <p class="mt-6 text-center text-sm text-text-secondary">
                 {{ __('auth.no_account') }}
-                <a href="#" class="font-medium text-primary hover:text-primary-hover">{{ __('auth.register_free') }}</a>
+                <a href="{{ route('register', ['locale' => app()->getLocale()]) }}" class="font-medium text-primary hover:text-primary-hover">{{ __('auth.register_free') }}</a>
             </p>
         </div>
     </div>

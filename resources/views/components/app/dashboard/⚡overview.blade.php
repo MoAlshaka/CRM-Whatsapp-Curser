@@ -1,17 +1,26 @@
 <?php
 
+use App\Services\Dashboard\TenantDashboardService;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 new #[Layout('layouts.app')] class extends Component
 {
-    //
+    /** @var array<string, mixed> */
+    public array $kpis = [];
+
+    public function mount(TenantDashboardService $dashboard): void
+    {
+        if ($tenant = tenant()) {
+            $this->kpis = $dashboard->kpis($tenant);
+        }
+    }
 };
 ?>
 
 <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-    <x-ui.kpi-card :label="__('app.kpi_leads')" value="0" :trend="'+0%'" />
-    <x-ui.kpi-card :label="__('app.kpi_conversations')" value="0" />
-    <x-ui.kpi-card :label="__('app.kpi_orders')" value="0" />
-    <x-ui.kpi-card :label="__('app.kpi_revenue')" value="0 EGP" />
+    <x-ui.kpi-card :label="__('app.kpi_leads')" :value="(string) ($kpis['total_leads'] ?? 0)" />
+    <x-ui.kpi-card :label="__('app.kpi_conversations')" :value="(string) ($kpis['open_conversations'] ?? 0)" />
+    <x-ui.kpi-card :label="__('app.kpi_orders')" :value="(string) ($kpis['delivered_orders'] ?? 0)" />
+    <x-ui.kpi-card :label="__('app.kpi_revenue')" :value="$kpis['revenue'] ?? '0'" />
 </div>
