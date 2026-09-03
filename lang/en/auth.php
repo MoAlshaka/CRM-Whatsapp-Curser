@@ -22,4 +22,16 @@ return [
     'tenant_suspended' => 'Your company account has been suspended. Please contact support.',
     'logout' => 'Sign out',
     'throttle' => 'Too many attempts. Please try again in :seconds seconds.',
+
+    'forgot_password_subtitle' => 'Enter your email and we\'ll send you a reset link',
+    'send_reset_link' => 'Send reset link',
+    'sending' => 'Sending...',
+    'reset_link_sent' => 'We have emailed your password reset link.',
+    'reset_link_failed' => 'We could not find a user with that email address.',
+    'back_to_login' => 'Back to sign in',
+    'reset_password' => 'Reset password',
+    'reset_password_subtitle' => 'Enter your new password',
+    'resetting' => 'Resetting...',
+    'password_reset_success' => 'Your password has been reset successfully.',
+    'reset_failed' => 'Failed to reset password. Please try again.',
 ];

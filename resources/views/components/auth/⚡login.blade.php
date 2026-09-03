@@ -97,7 +97,7 @@ new #[Layout('layouts.guest')] class extends Component
                 <div>
                     <div class="mb-2 flex items-center justify-between">
                         <label for="password" class="text-sm text-text-secondary">{{ __('auth.password') }}</label>
-                        <a href="#" class="text-sm text-primary hover:text-primary-hover">{{ __('auth.forgot_password') }}</a>
+                        <a href="{{ route('password.request', ['locale' => app()->getLocale()]) }}" class="text-sm text-primary hover:text-primary-hover">{{ __('auth.forgot_password') }}</a>
                     </div>
                     <input wire:model="password" id="password" type="password" class="crm-input" autocomplete="current-password">
                     @error('password') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
