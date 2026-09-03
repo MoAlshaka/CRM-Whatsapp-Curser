@@ -30,4 +30,5 @@ return [
     'kpi_active_subscriptions' => 'Active subscriptions',
     'kpi_mrr' => 'MRR',
     'kpi_failed_jobs' => 'Failed jobs',
+    'close' => 'Close',
 ];

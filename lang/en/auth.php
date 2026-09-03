@@ -20,5 +20,6 @@ return [
     'registered' => 'Your account has been created successfully!',
     'failed' => 'These credentials do not match our records.',
     'tenant_suspended' => 'Your company account has been suspended. Please contact support.',
+    'logout' => 'Sign out',
     'throttle' => 'Too many attempts. Please try again in :seconds seconds.',
 ];

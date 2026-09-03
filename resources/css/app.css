@@ -39,6 +39,23 @@
     [dir='ltr'] body {
         font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
     }
+
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    a[href],
+    summary,
+    select,
+    input[type='checkbox'],
+    input[type='radio'],
+    label:has(input[type='checkbox']),
+    label:has(input[type='radio']) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    [aria-disabled='true'] {
+        cursor: not-allowed;
+    }
 }
 
 @layer components {
@@ -47,7 +64,15 @@
     }
 
     .crm-btn-primary {
-        @apply inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary-glow py-3 font-semibold text-white shadow-primary-glow transition hover:bg-primary disabled:cursor-not-allowed disabled:opacity-60;
+        @apply inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary-glow py-3 font-semibold text-white shadow-primary-glow transition hover:bg-primary disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .crm-btn-secondary {
+        @apply inline-flex cursor-pointer items-center justify-center rounded-lg px-4 py-2 text-text-secondary transition hover:bg-slate-800;
+    }
+
+    .crm-modal-close {
+        @apply flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-secondary transition hover:bg-slate-800 hover:text-text-primary;
     }
 
     .crm-card {
@@ -55,10 +80,27 @@
     }
 
     .crm-sidebar-link {
-        @apply mx-3 flex items-center gap-3 rounded-lg px-4 py-3 text-text-secondary transition hover:bg-slate-800/50 hover:text-text-primary;
+        @apply flex cursor-pointer items-center gap-3 rounded-lg px-4 py-3 text-text-secondary transition hover:bg-slate-800/50 hover:text-text-primary;
     }
 
     .crm-sidebar-link-active {
-        @apply border-r-2 border-primary bg-primary/10 text-primary;
+        @apply border-e-2 border-primary bg-primary/10 text-primary;
+    }
+
+    .crm-sidebar-nav {
+        scrollbar-width: thin;
+        scrollbar-color: rgb(51 65 85 / 0.8) transparent;
+    }
+
+    .crm-sidebar-nav::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .crm-sidebar-nav::-webkit-scrollbar-thumb {
+        @apply rounded-full bg-slate-600/80;
+    }
+
+    .crm-sidebar-logout {
+        @apply flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-700/50 px-3 py-2 text-sm text-text-secondary transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400;
     }
 }

@@ -4,31 +4,34 @@ namespace App\Policies;
 
 use App\Models\Order;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesTenantPermissions;
 
 class OrderPolicy
 {
+    use AuthorizesTenantPermissions;
+
     public function viewAny(User $user): bool
     {
-        return $user->can('orders.view');
+        return $this->allows($user, 'orders.view');
     }
 
     public function view(User $user, Order $order): bool
     {
-        return $user->can('orders.view') && $order->tenant_id === $user->tenant_id;
+        return $this->allows($user, 'orders.view', $order->tenant_id);
     }
 
     public function create(User $user): bool
     {
-        return $user->can('orders.create');
+        return $this->allows($user, 'orders.create');
     }
 
     public function update(User $user, Order $order): bool
     {
-        return $user->can('orders.update') && $order->tenant_id === $user->tenant_id;
+        return $this->allows($user, 'orders.update', $order->tenant_id);
     }
 
     public function cancel(User $user, Order $order): bool
     {
-        return $user->can('orders.cancel') && $order->tenant_id === $user->tenant_id;
+        return $this->allows($user, 'orders.cancel', $order->tenant_id);
     }
 }

@@ -12,8 +12,12 @@ final class SetTenantFromAuthenticatedUser
     {
         $user = $request->user();
 
-        if ($user && $user->tenant) {
-            set_tenant($user->tenant);
+        if ($user && $user->tenant_id) {
+            setPermissionsTeamId($user->tenant_id);
+
+            if ($user->tenant) {
+                set_tenant($user->tenant);
+            }
         }
 
         return $next($request);

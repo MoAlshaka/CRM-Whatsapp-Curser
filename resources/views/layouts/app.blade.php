@@ -15,7 +15,7 @@
     <div class="flex min-h-screen">
         <x-layout.sidebar variant="app" />
 
-        <div class="flex min-h-screen flex-1 flex-col lg:me-64">
+        <div class="flex min-h-screen flex-1 flex-col lg:ms-64">
             <x-layout.topbar :title="$title ?? __('app.dashboard')" :subtitle="$subtitle ?? __('app.dashboard_subtitle')" />
 
             <main class="flex-1 p-6">

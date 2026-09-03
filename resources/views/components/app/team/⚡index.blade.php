@@ -133,10 +133,8 @@ new #[Layout('layouts.app')] class extends Component
     </div>
 
     @if ($showForm)
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-            <div class="crm-card w-full max-w-lg">
-                <h3 class="mb-4 text-lg font-semibold">{{ __('team.add') }}</h3>
-                <form wire:submit="save" class="space-y-4">
+        <x-ui.modal :title="__('team.add')">
+            <form wire:submit="save" class="space-y-4">
                     <div>
                         <label class="mb-1 block text-sm text-text-secondary">{{ __('team.name') }}</label>
                         <input wire:model="formName" type="text" class="crm-input">
@@ -161,11 +159,10 @@ new #[Layout('layouts.app')] class extends Component
                         </select>
                     </div>
                     <div class="flex justify-end gap-3">
-                        <button type="button" wire:click="$set('showForm', false)" class="px-4 py-2 text-text-secondary">{{ __('team.cancel') }}</button>
+                        <button type="button" wire:click="$set('showForm', false)" class="crm-btn-secondary">{{ __('team.cancel') }}</button>
                         <button type="submit" class="crm-btn-primary !w-auto px-5">{{ __('team.save') }}</button>
                     </div>
                 </form>
-            </div>
-        </div>
+        </x-ui.modal>
     @endif
 </div>

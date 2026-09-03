@@ -297,13 +297,8 @@ new #[Layout('layouts.app')] class extends Component
     </div>
 
     @if ($showForm)
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-            <div class="crm-card w-full max-w-lg">
-                <h3 class="mb-4 text-lg font-semibold text-text-primary">
-                    {{ $editingId ? __('contacts.edit') : __('contacts.add') }}
-                </h3>
-
-                <form wire:submit="save" class="space-y-4">
+        <x-ui.modal :title="$editingId ? __('contacts.edit') : __('contacts.add')" on-close="cancelForm">
+            <form wire:submit="save" class="space-y-4">
                     <div>
                         <label class="mb-1 block text-sm text-text-secondary">{{ __('contacts.name') }}</label>
                         <input wire:model="formName" type="text" class="crm-input">
@@ -362,11 +357,10 @@ new #[Layout('layouts.app')] class extends Component
                     @endif
 
                     <div class="flex justify-end gap-3 pt-2">
-                        <button type="button" wire:click="cancelForm" class="rounded-lg px-4 py-2 text-text-secondary hover:bg-slate-800">{{ __('contacts.cancel') }}</button>
+                        <button type="button" wire:click="cancelForm" class="crm-btn-secondary">{{ __('contacts.cancel') }}</button>
                         <button type="submit" class="crm-btn-primary !w-auto px-5 py-2.5">{{ __('contacts.save') }}</button>
                     </div>
                 </form>
-            </div>
-        </div>
+        </x-ui.modal>
     @endif
 </div>

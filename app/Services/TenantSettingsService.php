@@ -12,11 +12,13 @@ final class TenantSettingsService
 
     public function forTenant(Tenant $tenant): TenantSetting
     {
-        return Cache::remember(
+        $settingsId = Cache::remember(
             $this->cacheKey($tenant->id),
             self::CACHE_TTL_SECONDS,
-            fn () => $tenant->settings()->firstOrFail()
+            fn () => $tenant->settings()->firstOrFail()->getKey()
         );
+
+        return TenantSetting::query()->findOrFail($settingsId);
     }
 
     public function currency(Tenant $tenant): string

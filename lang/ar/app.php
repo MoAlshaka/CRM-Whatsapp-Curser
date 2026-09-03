@@ -30,4 +30,5 @@ return [
     'kpi_active_subscriptions' => 'اشتراكات نشطة',
     'kpi_mrr' => 'MRR',
     'kpi_failed_jobs' => 'Failed Jobs',
+    'close' => 'إغلاق',
 ];

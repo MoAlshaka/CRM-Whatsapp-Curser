@@ -12,8 +12,12 @@ final class SetTenantContext
     {
         $user = $request->user('web');
 
-        if ($user?->tenant) {
-            set_tenant($user->tenant);
+        if ($user?->tenant_id) {
+            setPermissionsTeamId($user->tenant_id);
+
+            if ($user->tenant) {
+                set_tenant($user->tenant);
+            }
         }
 
         return $next($request);
