@@ -14,6 +14,14 @@ final class UpdateTenantStatusAction
 
         $tenant->forceFill(['status' => $status])->save();
 
-        return $tenant->fresh(['activeSubscription.plan']);
+        $updated = $tenant->fresh(['activeSubscription.plan']);
+
+        app(\App\Actions\Audit\LogActivityAction::class)->execute(
+            'tenant.status_changed',
+            $updated,
+            ['status' => $status],
+        );
+
+        return $updated;
     }
 }

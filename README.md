@@ -37,6 +37,15 @@ Open:
 
 For XAMPP Apache, point the vhost/document root to `/public`.
 
+### Backups (Sprint 9)
+
+```bash
+php artisan backup:run
+php artisan backup:prune
+```
+
+Scheduled daily at 02:00 / 02:30 UTC via `routes/console.php`. Platform dashboard shows last backup and stale alert (>26h).
+
 ## Demo accounts (after `db:seed`)
 
 | Role | Email | Password |
@@ -77,4 +86,5 @@ Runs server, queue, logs, and Vite concurrently.
 - **Sprint 6:** Dashboard KPIs (tenant + platform), Billing overview, plan usage limits
 - **Sprint 7:** Team management, Tenant reports, Platform tenants list + suspend/activate
 - **Sprint 8:** Subscription invoices, online payment flow (simulated provider), plan upgrade/cancel, platform subscriptions & invoices
-- **Sprint 9+:** Testing hardening, security, monitoring — see plan
+- **Sprint 9:** Activity audit logs, security headers, API rate limiting, backup commands, system health monitoring
+- **Sprint 10+:** Beta, onboarding, production readiness — see plan

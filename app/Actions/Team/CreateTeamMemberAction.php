@@ -56,6 +56,14 @@ final class CreateTeamMemberAction
             $role = Role::query()->where('tenant_id', $tenant->id)->where('name', $roleName)->firstOrFail();
             $member->assignRole($role);
 
+            app(\App\Actions\Audit\LogActivityAction::class)->execute(
+                'team.member_created',
+                $member,
+                ['role' => $roleName],
+                $actor,
+                $tenant->id,
+            );
+
             return $member;
         });
     }

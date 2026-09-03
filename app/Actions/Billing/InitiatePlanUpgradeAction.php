@@ -57,7 +57,7 @@ final class InitiatePlanUpgradeAction
             ]);
         }
 
-        return DB::transaction(function () use ($tenant, $plan, $cycle, $subscription) {
+        return DB::transaction(function () use ($tenant, $plan, $cycle, $subscription, $actor) {
             $subtotal = $this->pricing->subtotal($plan, $cycle);
             $tax = $this->pricing->tax($subtotal);
             $total = $this->pricing->total($subtotal, $tax);
@@ -100,6 +100,14 @@ final class InitiatePlanUpgradeAction
             if ($init['auto_complete']) {
                 $this->completePayment->execute($payment, ['reference' => $init['provider_reference']]);
 
+                app(\App\Actions\Audit\LogActivityAction::class)->execute(
+                    'subscription.upgraded',
+                    $subscription,
+                    ['plan' => $plan->slug, 'cycle' => $cycle->value],
+                    $actor,
+                    $tenant->id,
+                );
+
                 return [
                     'payment' => $payment->fresh(['invoice.plan']),
                     'invoice' => $invoice->fresh(['plan']),
@@ -107,6 +115,14 @@ final class InitiatePlanUpgradeAction
                     'completed' => true,
                 ];
             }
+
+            app(\App\Actions\Audit\LogActivityAction::class)->execute(
+                'subscription.upgrade_started',
+                $subscription,
+                ['plan' => $plan->slug, 'cycle' => $cycle->value],
+                $actor,
+                $tenant->id,
+            );
 
             return [
                 'payment' => $payment->fresh(['invoice.plan']),

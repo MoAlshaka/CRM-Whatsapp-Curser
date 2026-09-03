@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('webhooks/whatsapp/{channel}', [WhatsAppWebhookController::class, 'verify']);
 Route::post('webhooks/whatsapp/{channel}', [WhatsAppWebhookController::class, 'handle']);
 
-Route::middleware(['auth:sanctum', 'tenant.api'])->group(function (): void {
+Route::middleware(['auth:sanctum', 'tenant.api', 'throttle:api'])->group(function (): void {
     Route::apiResource('contacts', ContactController::class);
     Route::apiResource('leads', LeadController::class)->only(['index', 'store', 'show']);
     Route::post('leads/{lead}/assign', [LeadController::class, 'assign'])->name('leads.assign');

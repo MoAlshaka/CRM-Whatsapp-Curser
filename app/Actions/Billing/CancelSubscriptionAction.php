@@ -16,6 +16,15 @@ final class CancelSubscriptionAction
             'cancelled_at' => now(),
         ])->save();
 
-        return $subscription->fresh(['plan']);
+        $fresh = $subscription->fresh(['plan']);
+
+        app(\App\Actions\Audit\LogActivityAction::class)->execute(
+            'subscription.cancelled',
+            $fresh,
+            ['plan' => $fresh->plan?->slug],
+            tenantId: $tenant->id,
+        );
+
+        return $fresh;
     }
 }
