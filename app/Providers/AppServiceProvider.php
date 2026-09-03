@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Contracts\Billing\PaymentProviderContract;
 use App\Contracts\WhatsApp\WhatsAppProviderContract;
+use App\Services\Billing\SimulatedPaymentProvider;
 use App\Services\WhatsApp\MetaCloudWhatsAppProvider;
 use App\Support\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -16,6 +18,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(TenantContext::class);
         $this->app->bind(WhatsAppProviderContract::class, MetaCloudWhatsAppProvider::class);
+        $this->app->bind(PaymentProviderContract::class, SimulatedPaymentProvider::class);
     }
 
     public function boot(): void

@@ -37,6 +37,7 @@ final class RegisterTenantAction
             Subscription::query()->create([
                 'tenant_id' => $tenant->id,
                 'plan_id' => $plan->id,
+                'billing_cycle' => 'monthly',
                 'status' => 'trialing',
                 'trial_ends_at' => now()->addDays(14),
                 'current_period_start' => now(),

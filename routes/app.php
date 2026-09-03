@@ -10,5 +10,7 @@ Route::livewire('/inbox', 'app.inbox.index')->name('inbox');
 Route::livewire('/orders', 'app.orders.index')->name('orders');
 Route::livewire('/products', 'app.products.index')->name('products');
 Route::livewire('/billing', 'app.billing.index')->name('billing');
+Route::get('/billing/payment/{payment}/return', [\App\Http\Controllers\App\BillingPaymentController::class, 'return'])
+    ->name('billing.payment.return');
 Route::livewire('/team', 'app.team.index')->name('team');
 Route::livewire('/reports', 'app.reports.index')->name('reports');

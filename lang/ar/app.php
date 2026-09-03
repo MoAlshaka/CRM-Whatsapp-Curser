@@ -20,6 +20,8 @@ return [
     'reports' => 'التقارير',
     'tenants' => 'الشركات',
     'plans' => 'الباقات',
+    'subscriptions' => 'الاشتراكات',
+    'invoices' => 'الفواتير',
     'kpi_leads' => 'إجمالي Leads',
     'kpi_conversations' => 'محادثات مفتوحة',
     'kpi_orders' => 'الطلبات',

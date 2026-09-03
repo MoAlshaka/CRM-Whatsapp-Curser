@@ -35,4 +35,14 @@ class Tenant extends Model
             ->whereIn('status', ['trialing', 'active', 'past_due'])
             ->latestOfMany();
     }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
 }

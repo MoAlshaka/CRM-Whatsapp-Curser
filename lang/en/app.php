@@ -20,6 +20,8 @@ return [
     'reports' => 'Reports',
     'tenants' => 'Tenants',
     'plans' => 'Plans',
+    'subscriptions' => 'Subscriptions',
+    'invoices' => 'Invoices',
     'kpi_leads' => 'Total leads',
     'kpi_conversations' => 'Open conversations',
     'kpi_orders' => 'Orders',

@@ -76,4 +76,5 @@ Runs server, queue, logs, and Vite concurrently.
 - **Sprint 5:** Products, Categories, Orders, Inventory, Status workflow
 - **Sprint 6:** Dashboard KPIs (tenant + platform), Billing overview, plan usage limits
 - **Sprint 7:** Team management, Tenant reports, Platform tenants list + suspend/activate
-- **Sprint 8+:** Online billing/payments — see plan
+- **Sprint 8:** Subscription invoices, online payment flow (simulated provider), plan upgrade/cancel, platform subscriptions & invoices
+- **Sprint 9+:** Testing hardening, security, monitoring — see plan
