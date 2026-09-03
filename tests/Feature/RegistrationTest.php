@@ -44,7 +44,7 @@ class RegistrationTest extends TestCase
             ->set('password', 'password123')
             ->set('password_confirmation', 'password123')
             ->call('register')
-            ->assertRedirect(route('app.dashboard', ['locale' => 'ar']));
+            ->assertRedirect(route('app.onboarding', ['locale' => 'ar']));
 
         $tenant = Tenant::query()->where('name', 'Acme Trading')->firstOrFail();
 

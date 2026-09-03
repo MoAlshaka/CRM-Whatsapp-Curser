@@ -14,3 +14,4 @@ Route::get('/billing/payment/{payment}/return', [\App\Http\Controllers\App\Billi
     ->name('billing.payment.return');
 Route::livewire('/team', 'app.team.index')->name('team');
 Route::livewire('/reports', 'app.reports.index')->name('reports');
+Route::livewire('/support', 'app.support.index')->name('support');

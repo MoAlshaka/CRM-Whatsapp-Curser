@@ -31,4 +31,6 @@ return [
     'kpi_mrr' => 'MRR',
     'kpi_failed_jobs' => 'Failed jobs',
     'close' => 'Close',
+    'support' => 'Support',
+    'beta_banner' => 'This is a beta release. Send feedback from the support page.',
 ];

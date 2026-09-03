@@ -58,7 +58,14 @@
 
 ---
 
-## Open decisions (to resolve in later sprints)
+## ADR-009: Onboarding wizard for new tenants
+
+**Status:** Accepted (Sprint 10)  
+**Decision:** Block tenant owners from `/app/*` until `tenants.onboarding_completed_at` is set. Demo seed marks the wizard complete.
+
+---
+
+## Open decisions (to resolve after MVP)
 
 - Paymob live integration vs manual billing in MVP
 - Grace period exact days for `past_due` subscriptions

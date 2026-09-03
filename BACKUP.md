@@ -1,6 +1,6 @@
 # Backup & Restore Strategy
 
-> Implementation scheduled for **Sprint 9**. This document defines the target policy.
+> Implemented in **Sprint 9**. Restore drills remain a production go-live requirement.
 
 ## Production backup policy
 

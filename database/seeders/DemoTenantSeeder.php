@@ -30,6 +30,7 @@ class DemoTenantSeeder extends Seeder
         ]);
 
         $owner->forceFill(['email_verified_at' => now()])->save();
+        $owner->tenant->forceFill(['onboarding_completed_at' => now()])->save();
     }
 
     private function ensureOwnerAccess(User $owner): void
@@ -57,6 +58,10 @@ class DemoTenantSeeder extends Seeder
             'is_tenant_owner' => true,
             'email_verified_at' => $owner->email_verified_at ?? now(),
         ])->save();
+
+        if ($tenant->onboarding_completed_at === null) {
+            $tenant->forceFill(['onboarding_completed_at' => now()])->save();
+        }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }

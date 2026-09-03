@@ -21,7 +21,11 @@ Route::group([
         ->name('app.')
         ->middleware(['tenant.web.auth', 'tenant.scoped'])
         ->group(function (): void {
-            require __DIR__.'/app.php';
+            Route::livewire('/onboarding', 'app.onboarding.wizard')->name('onboarding');
+
+            Route::middleware('onboarding')->group(function (): void {
+                require __DIR__.'/app.php';
+            });
         });
 
     Route::prefix('platform')

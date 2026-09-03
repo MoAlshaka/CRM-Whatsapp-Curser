@@ -10,6 +10,13 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
+    env:
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      SESSION_DRIVER: array
+
     steps:
       - uses: actions/checkout@v4
 
@@ -27,10 +34,6 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate
-          touch database/database.sqlite
-
-      - name: Run migrations
-        run: php artisan migrate --force
 
       - name: Run tests
         run: php artisan test

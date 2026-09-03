@@ -29,6 +29,14 @@ Laravel 13 **Modular Monolith** with domain-oriented folders under `app/Domain/`
 - Shared database + `tenant_id`
 - Global scopes + policies for isolation
 
+## Onboarding (Sprint 10)
+
+New tenant owners complete `/{locale}/app/onboarding` (company, WhatsApp, team, first product). Demo tenant skips the wizard.
+
+## Support (Sprint 10)
+
+Tenant workspace: `/{locale}/app/support`. Platform inbox: `/{locale}/platform/support`.
+
 ## Key packages
 
 - `mcamara/laravel-localization` — AR/EN, locale prefix

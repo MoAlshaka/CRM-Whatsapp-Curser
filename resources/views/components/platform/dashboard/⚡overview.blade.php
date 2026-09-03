@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\Dashboard\PlatformDashboardService;
+use App\Services\Monitoring\ProductionReadinessService;
 use App\Services\Monitoring\SystemHealthService;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -19,11 +20,12 @@ new #[Layout('layouts.platform')] class extends Component
         $this->health = $health->snapshot();
     }
 
-    public function with(PlatformDashboardService $dashboard, SystemHealthService $health): array
+    public function with(PlatformDashboardService $dashboard, SystemHealthService $health, ProductionReadinessService $readiness): array
     {
         return [
             'planBreakdown' => $dashboard->planBreakdown(),
             'recentActivity' => $health->recentActivity(),
+            'productionChecks' => $readiness->checks(),
         ];
     }
 };
@@ -108,6 +110,20 @@ new #[Layout('layouts.platform')] class extends Component
                 </table>
             </div>
         </div>
+    </div>
+
+    <div class="crm-card">
+        <h3 class="mb-4 text-lg font-semibold text-text-primary">{{ __('monitoring.production_readiness') }}</h3>
+        <dl class="grid gap-3 md:grid-cols-2">
+            @foreach ($productionChecks as $check)
+                <div class="flex items-center justify-between gap-4 rounded-lg bg-slate-900/40 px-3 py-2 text-sm">
+                    <dt class="text-text-secondary">{{ __('monitoring.checks.'.$check['key']) }}</dt>
+                    <dd @class(['font-medium', 'text-primary' => $check['ok'], 'text-red-400' => ! $check['ok']])>
+                        {{ $check['ok'] ? __('monitoring.healthy') : $check['detail'] }}
+                    </dd>
+                </div>
+            @endforeach
+        </dl>
     </div>
 
     <div class="crm-card">

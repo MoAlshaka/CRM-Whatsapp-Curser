@@ -8,3 +8,4 @@ Route::livewire('/tenants/{tenant}', 'platform.tenants.show')->name('tenants.sho
 Route::livewire('/plans', 'platform.plans.index')->name('plans');
 Route::livewire('/subscriptions', 'platform.subscriptions.index')->name('subscriptions');
 Route::livewire('/invoices', 'platform.invoices.index')->name('invoices');
+Route::livewire('/support', 'platform.support.index')->name('support');

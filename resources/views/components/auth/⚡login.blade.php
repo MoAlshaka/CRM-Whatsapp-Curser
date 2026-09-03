@@ -41,7 +41,13 @@ new #[Layout('layouts.guest')] class extends Component
                 request()->session()->regenerate();
             }
 
-            $this->redirectRoute('app.dashboard', ['locale' => $locale], navigate: true);
+            $this->redirectRoute(
+                ($user = Auth::guard('web')->user()) && $user->is_tenant_owner && $user->tenant?->needsOnboarding()
+                    ? 'app.onboarding'
+                    : 'app.dashboard',
+                ['locale' => $locale],
+                navigate: true
+            );
 
             return;
         }

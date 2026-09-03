@@ -31,4 +31,6 @@ return [
     'kpi_mrr' => 'MRR',
     'kpi_failed_jobs' => 'Failed Jobs',
     'close' => 'إغلاق',
+    'support' => 'الدعم',
+    'beta_banner' => 'النسخة تجريبية (Beta). رحّب بملاحظاتك من صفحة الدعم.',
 ];

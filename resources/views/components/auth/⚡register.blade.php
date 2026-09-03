@@ -39,7 +39,7 @@ new #[Layout('layouts.guest')] class extends Component
 
         $this->dispatch('notify', type: 'success', message: __('auth.registered'));
 
-        $this->redirectRoute('app.dashboard', ['locale' => $locale], navigate: true);
+        $this->redirectRoute('app.onboarding', ['locale' => $locale], navigate: true);
     }
 };
 ?>

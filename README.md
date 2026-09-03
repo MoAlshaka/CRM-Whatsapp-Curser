@@ -53,7 +53,7 @@ Scheduled daily at 02:00 / 02:30 UTC via `routes/console.php`. Platform dashboar
 | Platform Admin | `admin@platform.local` | `password` |
 | Tenant Owner (Demo) | `owner@demo.local` | `password` |
 
-Register a new company at `/ar/register` — creates tenant, default settings (EGP, Cairo, VAT 14%), trial subscription, and Owner role.
+Register a new company at `/ar/register` — creates tenant, default settings (EGP, Cairo, VAT 14%), trial subscription, and Owner role, then opens the onboarding wizard.
 
 ## Reverb (WebSockets)
 
@@ -72,8 +72,14 @@ Runs server, queue, logs, and Vite concurrently.
 ## Documentation
 
 - [ARCHITECTURE.md](ARCHITECTURE.md)
-- [DECISIONS.md](DECISIONS.md)
+- [API.md](API.md)
+- [DATABASE.md](DATABASE.md)
+- [SECURITY.md](SECURITY.md)
+- [DEPLOYMENT.md](DEPLOYMENT.md)
+- [TESTING.md](TESTING.md)
 - [BACKUP.md](BACKUP.md)
+- [DECISIONS.md](DECISIONS.md)
+- [MVP.md](MVP.md)
 - [WhatsApp CRM & Orders SaaS (1).md](WhatsApp%20CRM%20&%20Orders%20SaaS%20(1).md) — full spec
 
 ## Sprint status
@@ -87,4 +93,4 @@ Runs server, queue, logs, and Vite concurrently.
 - **Sprint 7:** Team management, Tenant reports, Platform tenants list + suspend/activate
 - **Sprint 8:** Subscription invoices, online payment flow (simulated provider), plan upgrade/cancel, platform subscriptions & invoices
 - **Sprint 9:** Activity audit logs, security headers, API rate limiting, backup commands, system health monitoring
-- **Sprint 10+:** Beta, onboarding, production readiness — see plan
+- **Sprint 10:** Onboarding wizard, support tickets, production readiness checks, CI, documentation

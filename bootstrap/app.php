@@ -37,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant.scoped' => \App\Http\Middleware\SetTenantContext::class,
             'platform.auth' => \App\Http\Middleware\EnsurePlatformUser::class,
             'tenant.api' => \App\Http\Middleware\SetTenantFromAuthenticatedUser::class,
+            'onboarding' => \App\Http\Middleware\EnsureOnboardingCompleted::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
