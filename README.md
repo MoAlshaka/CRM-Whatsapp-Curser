@@ -94,3 +94,5 @@ Runs server, queue, logs, and Vite concurrently.
 - **Sprint 8:** Subscription invoices, online payment flow (simulated provider), plan upgrade/cancel, platform subscriptions & invoices
 - **Sprint 9:** Activity audit logs, security headers, API rate limiting, backup commands, system health monitoring
 - **Sprint 10:** Onboarding wizard, support tickets, production readiness checks, CI, documentation
+- **Sprint 11:** Tenant settings, in-app notifications, password reset, customer timeline
+- **Sprint 12:** Domain events + automation, platform ops pages, email verification

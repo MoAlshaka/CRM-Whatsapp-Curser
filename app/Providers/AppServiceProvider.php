@@ -4,12 +4,22 @@ namespace App\Providers;
 
 use App\Contracts\Billing\PaymentProviderContract;
 use App\Contracts\WhatsApp\WhatsAppProviderContract;
+use App\Events\LeadAssigned;
+use App\Events\LeadCreated;
+use App\Events\OrderCreated;
+use App\Listeners\CreateFollowUpOnLeadCreated;
+use App\Listeners\NotifyAssigneeOnLeadAssigned;
+use App\Listeners\NotifyOrderTeamOnOrderCreated;
+use App\Listeners\NotifyOwnerOnLeadCreated;
 use App\Services\Billing\SimulatedPaymentProvider;
 use App\Services\WhatsApp\MetaCloudWhatsAppProvider;
 use App\Support\TenantContext;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -23,6 +33,23 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Event::listen(LeadCreated::class, CreateFollowUpOnLeadCreated::class);
+        Event::listen(LeadCreated::class, NotifyOwnerOnLeadCreated::class);
+        Event::listen(LeadAssigned::class, NotifyAssigneeOnLeadAssigned::class);
+        Event::listen(OrderCreated::class, NotifyOrderTeamOnOrderCreated::class);
+
+        VerifyEmail::createUrlUsing(function (object $notifiable): string {
+            return URL::temporarySignedRoute(
+                'verification.verify',
+                now()->addMinutes(60),
+                [
+                    'locale' => app()->getLocale(),
+                    'id' => $notifiable->getKey(),
+                    'hash' => sha1($notifiable->getEmailForVerification()),
+                ]
+            );
+        });
+
         RateLimiter::for('login', function (Request $request) {
             $email = (string) $request->input('email');
 

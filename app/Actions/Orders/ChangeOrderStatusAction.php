@@ -3,6 +3,7 @@
 namespace App\Actions\Orders;
 
 use App\Enums\OrderStatus;
+use App\Events\OrderStatusChanged;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\User;
@@ -48,7 +49,11 @@ final class ChangeOrderStatusAction
                 'reason' => $reason,
             ]);
 
-            return $order->fresh(['contact', 'items', 'assignee', 'creator']);
+            $order = $order->fresh(['contact', 'items', 'assignee', 'creator']);
+
+            OrderStatusChanged::dispatch($order, $actor, $oldStatus, $newStatus);
+
+            return $order;
         });
     }
 }

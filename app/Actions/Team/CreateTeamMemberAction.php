@@ -6,7 +6,6 @@ use App\Models\User;
 use App\Services\LimitEnforcerService;
 use App\Support\TenantRoleCatalog;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -46,10 +45,13 @@ final class CreateTeamMemberAction
                 'tenant_id' => $tenant->id,
                 'name' => $data['name'],
                 'email' => $data['email'],
-                'password' => Hash::make($data['password']),
+                'password' => $data['password'],
                 'is_tenant_owner' => false,
-                'email_verified_at' => app()->environment('testing') ? now() : null,
             ]);
+
+            if (app()->runningUnitTests()) {
+                $member->forceFill(['email_verified_at' => now()])->save();
+            }
 
             app(PermissionRegistrar::class)->setPermissionsTeamId($tenant->id);
 

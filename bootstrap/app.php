@@ -38,6 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'platform.auth' => \App\Http\Middleware\EnsurePlatformUser::class,
             'tenant.api' => \App\Http\Middleware\SetTenantFromAuthenticatedUser::class,
             'onboarding' => \App\Http\Middleware\EnsureOnboardingCompleted::class,
+            'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

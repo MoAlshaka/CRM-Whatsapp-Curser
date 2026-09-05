@@ -3,6 +3,7 @@
 namespace App\Actions\Orders;
 
 use App\Enums\OrderStatus;
+use App\Events\OrderCreated;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
@@ -111,7 +112,11 @@ final class CreateOrderAction
                 'changed_by' => $actor->id,
             ]);
 
-            return $order->load(['contact', 'items', 'assignee', 'creator']);
+            $order = $order->load(['contact', 'items', 'assignee', 'creator']);
+
+            OrderCreated::dispatch($order, $actor);
+
+            return $order;
         });
     }
 }

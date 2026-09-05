@@ -23,7 +23,7 @@ class NewOrderCreated extends Notification
     {
         return [
             'title' => __('notifications.new_order_title'),
-            'body' => __('notifications.new_order_body', ['number' => $this->order->order_number ?? $this->order->id]),
+            'body' => __('notifications.new_order_body', ['number' => $this->order->number ?? '#'.$this->order->id]),
             'action_url' => route('app.orders', ['locale' => app()->getLocale()]),
             'icon' => 'order',
         ];

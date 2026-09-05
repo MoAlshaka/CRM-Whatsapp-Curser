@@ -34,4 +34,10 @@ return [
     'resetting' => 'Resetting...',
     'password_reset_success' => 'Your password has been reset successfully.',
     'reset_failed' => 'Failed to reset password. Please try again.',
+
+    'verify_email' => 'Verify your email',
+    'verify_email_subtitle' => 'One more step before you start',
+    'verify_email_body' => 'We sent a verification link to your email. Click it to continue, or resend below.',
+    'resend_verification' => 'Resend verification email',
+    'verification_link_sent' => 'A new verification link has been sent.',
 ];

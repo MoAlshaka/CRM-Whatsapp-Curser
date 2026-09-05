@@ -2,6 +2,7 @@
 
 namespace App\Actions\Leads;
 
+use App\Events\LeadCreated;
 use App\Models\Lead;
 use App\Models\LeadStageHistory;
 use App\Models\Pipeline;
@@ -52,7 +53,11 @@ final class CreateLeadAction
                 $lead->tags()->sync($syncData);
             }
 
-            return $lead->load(['contact', 'stage', 'owner', 'tags']);
+            $lead = $lead->load(['contact', 'stage', 'owner', 'tags']);
+
+            LeadCreated::dispatch($lead, $actor);
+
+            return $lead;
         });
     }
 

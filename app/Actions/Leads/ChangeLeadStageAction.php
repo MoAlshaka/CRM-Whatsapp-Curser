@@ -2,6 +2,7 @@
 
 namespace App\Actions\Leads;
 
+use App\Events\LeadStageChanged;
 use App\Models\Lead;
 use App\Models\LeadStageHistory;
 use App\Models\PipelineStage;
@@ -37,7 +38,11 @@ final class ChangeLeadStageAction
                 'changed_by' => $actor->id,
             ]);
 
-            return $lead->fresh(['contact', 'stage', 'owner']);
+            $lead = $lead->fresh(['contact', 'stage', 'owner']);
+
+            LeadStageChanged::dispatch($lead, $actor, $fromStageId, $stage->id);
+
+            return $lead;
         });
     }
 }

@@ -23,7 +23,9 @@ class NewLeadAssigned extends Notification
     {
         return [
             'title' => __('notifications.new_lead_assigned_title'),
-            'body' => __('notifications.new_lead_assigned_body', ['name' => $this->lead->name ?? $this->lead->id]),
+            'body' => __('notifications.new_lead_assigned_body', [
+                'name' => $this->lead->contact?->name ?? '#'.$this->lead->id,
+            ]),
             'action_url' => route('app.leads', ['locale' => app()->getLocale()]),
             'icon' => 'lead',
         ];

@@ -35,11 +35,19 @@ new #[Layout('layouts.guest')] class extends Component
             request()->session()->regenerate();
         }
 
+        if (! $user->hasVerifiedEmail()) {
+            $user->sendEmailVerificationNotification();
+        }
+
         $locale = request()->route('locale') ?? app()->getLocale();
 
         $this->dispatch('notify', type: 'success', message: __('auth.registered'));
 
-        $this->redirectRoute('app.onboarding', ['locale' => $locale], navigate: true);
+        $this->redirectRoute(
+            $user->hasVerifiedEmail() ? 'app.onboarding' : 'verification.notice',
+            ['locale' => $locale],
+            navigate: true
+        );
     }
 };
 ?>

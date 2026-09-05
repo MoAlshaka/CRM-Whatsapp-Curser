@@ -50,8 +50,11 @@ final class RegisterTenantAction
                 'email' => $data['email'],
                 'password' => $data['password'],
                 'is_tenant_owner' => true,
-                'email_verified_at' => app()->environment('testing') ? now() : null,
             ]);
+
+            if (app()->runningUnitTests()) {
+                $user->forceFill(['email_verified_at' => now()])->save();
+            }
 
             app(PermissionRegistrar::class)->setPermissionsTeamId($tenant->id);
 

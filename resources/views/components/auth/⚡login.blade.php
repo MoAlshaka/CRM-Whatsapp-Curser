@@ -42,9 +42,11 @@ new #[Layout('layouts.guest')] class extends Component
             }
 
             $this->redirectRoute(
-                ($user = Auth::guard('web')->user()) && $user->is_tenant_owner && $user->tenant?->needsOnboarding()
-                    ? 'app.onboarding'
-                    : 'app.dashboard',
+                ($user = Auth::guard('web')->user()) && ! $user->hasVerifiedEmail()
+                    ? 'verification.notice'
+                    : (($user = Auth::guard('web')->user()) && $user->is_tenant_owner && $user->tenant?->needsOnboarding()
+                        ? 'app.onboarding'
+                        : 'app.dashboard'),
                 ['locale' => $locale],
                 navigate: true
             );
