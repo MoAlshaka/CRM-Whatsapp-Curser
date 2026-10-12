@@ -79,6 +79,7 @@ new #[Layout('layouts.app')] class extends Component
 
     public function changeStatus(int $orderId, string $status, ChangeOrderStatusAction $action): void
     {
+        abort_unless(auth()->user()?->can('orders.change_status'), 403);
         $order = Order::query()->findOrFail($orderId);
         $this->authorize('update', $order);
 
@@ -183,7 +184,7 @@ new #[Layout('layouts.app')] class extends Component
                         <td class="px-4 py-3">{{ __('orders.status_'.$order->status->value) }}</td>
                         <td class="px-4 py-3">{{ number_format((float) $order->grand_total, 2) }} {{ $order->currency }}</td>
                         <td class="px-4 py-3 text-end">
-                            @can('update', $order)
+                            @can('orders.change_status')
                                 @php $next = $this->nextStatuses($order); @endphp
                                 @if ($next !== [])
                                     <select class="crm-input !w-auto !py-1.5 text-xs" wire:change="changeStatus({{ $order->id }}, $event.target.value)">

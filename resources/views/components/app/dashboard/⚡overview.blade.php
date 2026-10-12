@@ -11,6 +11,8 @@ new #[Layout('layouts.app')] class extends Component
 
     public function mount(TenantDashboardService $dashboard): void
     {
+        abort_unless(auth()->user()?->can('dashboard.view'), 403);
+
         if ($tenant = tenant()) {
             $this->kpis = $dashboard->kpis($tenant);
         }

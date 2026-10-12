@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Audit\LogActivityAction;
+use App\Actions\Team\UpdateOwnProfileAction;
 use App\Models\Pipeline;
 use App\Models\TenantSetting;
 use App\Services\TenantSettingsService;
@@ -30,6 +31,9 @@ new #[Layout('layouts.app')] class extends Component
     public string $order_number_prefix = '';
     public int $messaging_window_warning_hours = 20;
 
+    public string $profile_name = '';
+    public string $profile_email = '';
+    public string $profile_password = '';
     public array $pipelines = [];
 
     public function mount(): void
@@ -57,6 +61,29 @@ new #[Layout('layouts.app')] class extends Component
         $this->messaging_window_warning_hours = $settings->messaging_window_warning_hours ?? 20;
 
         $this->pipelines = Pipeline::where('tenant_id', $tenant->id)->pluck('name', 'id')->toArray();
+        $this->profile_name = $user->name;
+        $this->profile_email = $user->email;
+    }
+
+    public function saveProfile(UpdateOwnProfileAction $action): void
+    {
+        $user = Auth::guard('web')->user();
+        abort_unless($user, 403);
+
+        $validated = $this->validate([
+            'profile_name' => ['required', 'string', 'max:255'],
+            'profile_email' => ['required', 'email', 'max:255'],
+            'profile_password' => ['nullable', 'string', 'min:8'],
+        ]);
+
+        $action->execute($user, [
+            'name' => $validated['profile_name'],
+            'email' => $validated['profile_email'],
+            'password' => $validated['profile_password'] ?? '',
+        ]);
+
+        $this->profile_password = '';
+        $this->dispatch('notify', type: 'success', message: __('team.profile_saved'));
     }
 
     public function save(): void
@@ -120,6 +147,31 @@ new #[Layout('layouts.app')] class extends Component
     <x-layout.topbar :title="__('settings.title')" :subtitle="__('settings.subtitle')" />
 
     <div class="p-6 space-y-6 max-w-4xl">
+        <form wire:submit="saveProfile" class="crm-card space-y-4">
+            <h3 class="text-lg font-semibold text-text-primary">{{ __('settings.your_account') }}</h3>
+            <p class="text-sm text-text-secondary">{{ __('settings.your_account_help') }}</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm text-text-secondary mb-1">{{ __('team.name') }}</label>
+                    <input wire:model="profile_name" type="text" class="crm-input">
+                    @error('profile_name') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="block text-sm text-text-secondary mb-1">{{ __('team.email') }}</label>
+                    <input wire:model="profile_email" type="email" class="crm-input">
+                    @error('profile_email') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-text-secondary mb-1">{{ __('team.password_optional') }}</label>
+                <input wire:model="profile_password" type="password" class="crm-input max-w-md">
+                @error('profile_password') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
+            </div>
+            <div class="flex justify-end">
+                <button type="submit" class="crm-btn-primary !w-auto px-5">{{ __('settings.save_profile') }}</button>
+            </div>
+        </form>
+
         <form wire:submit="save" class="space-y-6">
 
             {{-- Company Info --}}

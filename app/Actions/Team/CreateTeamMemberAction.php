@@ -29,7 +29,15 @@ final class CreateTeamMemberAction
 
             $roleName = $data['role'];
 
-            if (! in_array($roleName, TenantRoleCatalog::assignableRoles(), true)) {
+            app(PermissionRegistrar::class)->setPermissionsTeamId($tenant->id);
+
+            $role = Role::query()
+                ->where('tenant_id', $tenant->id)
+                ->where('name', $roleName)
+                ->where('name', '!=', TenantRoleCatalog::OWNER)
+                ->first();
+
+            if (! $role) {
                 throw ValidationException::withMessages([
                     'role' => [__('team.invalid_role')],
                 ]);
@@ -53,9 +61,6 @@ final class CreateTeamMemberAction
                 $member->forceFill(['email_verified_at' => now()])->save();
             }
 
-            app(PermissionRegistrar::class)->setPermissionsTeamId($tenant->id);
-
-            $role = Role::query()->where('tenant_id', $tenant->id)->where('name', $roleName)->firstOrFail();
             $member->assignRole($role);
 
             app(\App\Actions\Audit\LogActivityAction::class)->execute(

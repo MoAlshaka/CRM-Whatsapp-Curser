@@ -6,6 +6,9 @@ return [
 
     // Sections
     'company_info' => 'Company Information',
+    'your_account' => 'Your account',
+    'your_account_help' => 'You can update your details. The owner account cannot be deleted',
+    'save_profile' => 'Save account',
     'localization' => 'Localization',
     'tax' => 'Tax Settings',
     'shipping' => 'Shipping',

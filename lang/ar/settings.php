@@ -6,6 +6,9 @@ return [
 
     // Sections
     'company_info' => 'معلومات الشركة',
+    'your_account' => 'حسابك',
+    'your_account_help' => 'يمكنك تعديل بياناتك. لا يمكن حذف حساب المالك',
+    'save_profile' => 'حفظ الحساب',
     'localization' => 'اللغة والمنطقة',
     'tax' => 'إعدادات الضريبة',
     'shipping' => 'الشحن',

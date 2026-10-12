@@ -6,41 +6,50 @@ final class TenantRoleCatalog
 {
     public const OWNER = 'owner';
 
-    public const ADMIN = 'admin';
+    /** @return list<string> */
+    public static function systemNames(): array
+    {
+        return [self::OWNER];
+    }
 
-    public const SALES_AGENT = 'sales_agent';
-
-    public const VIEWER = 'viewer';
+    /** @return list<string> */
+    public static function retiredNames(): array
+    {
+        return ['admin', 'sales_agent', 'viewer'];
+    }
 
     /** @return array<string, array<int, string>> */
-    public static function definitions(): array
+    public static function permissionGroups(): array
     {
         return [
-            self::ADMIN => [
-                'contacts.view', 'contacts.create', 'contacts.update', 'contacts.delete',
-                'leads.view', 'leads.create', 'leads.update', 'leads.delete', 'leads.assign',
-                'conversations.view', 'conversations.reply', 'conversations.assign', 'conversations.close',
-                'orders.view', 'orders.create', 'orders.update', 'orders.cancel',
-                'products.view', 'products.create', 'products.update', 'products.delete',
-                'reports.view', 'users.manage', 'settings.manage',
-            ],
-            self::SALES_AGENT => [
-                'contacts.view', 'contacts.create', 'contacts.update',
-                'leads.view', 'leads.create', 'leads.update', 'leads.assign',
-                'conversations.view', 'conversations.reply', 'conversations.assign',
-                'orders.view', 'orders.create', 'orders.update',
-                'products.view', 'reports.view',
-            ],
-            self::VIEWER => [
-                'contacts.view', 'leads.view', 'conversations.view',
-                'orders.view', 'products.view', 'reports.view',
-            ],
+            'dashboard' => ['dashboard.view'],
+            'contacts' => ['contacts.view', 'contacts.create', 'contacts.update', 'contacts.delete'],
+            'leads' => ['leads.view', 'leads.create', 'leads.update', 'leads.delete', 'leads.assign'],
+            'conversations' => ['conversations.view', 'conversations.reply', 'conversations.assign', 'conversations.close'],
+            'orders' => ['orders.view', 'orders.create', 'orders.update', 'orders.cancel', 'orders.change_status'],
+            'products' => ['products.view', 'products.create', 'products.update', 'products.delete'],
+            'team' => ['team.view', 'team.create', 'users.manage'],
+            'roles' => ['roles.view', 'roles.create', 'roles.update', 'roles.delete'],
+            'management' => ['reports.view', 'settings.manage', 'billing.manage', 'support.view', 'support.create'],
         ];
     }
 
-    /** @return array<int, string> */
-    public static function assignableRoles(): array
+    /** @return list<string> */
+    public static function starterPermissions(): array
     {
-        return [self::ADMIN, self::SALES_AGENT, self::VIEWER];
+        return [
+            'dashboard.view',
+            'contacts.view', 'contacts.create', 'contacts.update',
+            'leads.view', 'leads.create', 'leads.update',
+            'conversations.view', 'conversations.reply',
+            'orders.view', 'orders.create', 'orders.update',
+            'products.view',
+            'support.view',
+        ];
+    }
+
+    public static function isReservedName(string $name): bool
+    {
+        return in_array(mb_strtolower(trim($name)), self::systemNames(), true);
     }
 }

@@ -17,6 +17,8 @@ return [
     'products' => 'المنتجات',
     'billing' => 'الفوترة',
     'team' => 'الفريق',
+    'roles' => 'الأدوار',
+    'staff_and_roles' => 'المشرفين والأدوار',
     'reports' => 'التقارير',
     'tenants' => 'الشركات',
     'plans' => 'الباقات',

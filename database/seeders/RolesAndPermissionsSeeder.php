@@ -10,6 +10,7 @@ class RolesAndPermissionsSeeder extends Seeder
     public const ROLE_OWNER = 'owner';
 
     public const PERMISSIONS = [
+        'dashboard.view',
         'contacts.view',
         'contacts.create',
         'contacts.update',
@@ -27,14 +28,23 @@ class RolesAndPermissionsSeeder extends Seeder
         'orders.create',
         'orders.update',
         'orders.cancel',
+        'orders.change_status',
         'products.view',
         'products.create',
         'products.update',
         'products.delete',
         'reports.view',
+        'team.view',
+        'team.create',
+        'roles.view',
+        'roles.create',
+        'roles.update',
+        'roles.delete',
         'users.manage',
         'settings.manage',
         'billing.manage',
+        'support.view',
+        'support.create',
     ];
 
     public function run(): void

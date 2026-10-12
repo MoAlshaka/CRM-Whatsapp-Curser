@@ -11,8 +11,14 @@ new #[Layout('layouts.app')] class extends Component
 
     public string $body = '';
 
+    public function mount(): void
+    {
+        abort_unless(auth('web')->user()?->can('support.view'), 403);
+    }
+
     public function save(CreateSupportTicketAction $action): void
     {
+        abort_unless(auth('web')->user()?->can('support.create'), 403);
         $validated = $this->validate([
             'subject' => ['required', 'string', 'max:255'],
             'body' => ['required', 'string', 'max:5000'],
@@ -47,6 +53,7 @@ new #[Layout('layouts.app')] class extends Component
         </p>
     </div>
 
+    @can('support.create')
     <div class="crm-card">
         <h3 class="mb-4 text-lg font-semibold text-text-primary">{{ __('support.new_ticket') }}</h3>
         <form wire:submit="save" class="space-y-4">
@@ -63,6 +70,7 @@ new #[Layout('layouts.app')] class extends Component
             <button type="submit" class="crm-btn-primary !w-auto px-5">{{ __('support.submit') }}</button>
         </form>
     </div>
+    @endcan
 
     <div class="crm-card">
         <h3 class="mb-4 text-lg font-semibold text-text-primary">{{ __('support.my_tickets') }}</h3>

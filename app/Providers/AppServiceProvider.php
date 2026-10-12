@@ -13,11 +13,13 @@ use App\Listeners\NotifyOrderTeamOnOrderCreated;
 use App\Listeners\NotifyOwnerOnLeadCreated;
 use App\Services\Billing\SimulatedPaymentProvider;
 use App\Services\WhatsApp\MetaCloudWhatsAppProvider;
+use App\Models\User;
 use App\Support\TenantContext;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -33,6 +35,14 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Gate::before(function ($user, string $ability): ?bool {
+            if ($user instanceof User && $user->is_tenant_owner) {
+                return true;
+            }
+
+            return null;
+        });
+
         Event::listen(LeadCreated::class, CreateFollowUpOnLeadCreated::class);
         Event::listen(LeadCreated::class, NotifyOwnerOnLeadCreated::class);
         Event::listen(LeadAssigned::class, NotifyAssigneeOnLeadAssigned::class);

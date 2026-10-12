@@ -38,6 +38,17 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::deleting(function (User $user): void {
+            if ($user->is_tenant_owner) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'member' => [__('team.cannot_delete_owner')],
+                ]);
+            }
+        });
+    }
+
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class);

@@ -19,21 +19,46 @@
             ['label' => __('app.support'), 'route' => 'platform.support', 'icon' => 'M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z'],
         ]
         : [
-            ['label' => __('app.dashboard'), 'route' => 'app.dashboard', 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
-            ['label' => __('app.inbox'), 'route' => 'app.inbox', 'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'],
-            ['label' => __('app.contacts'), 'route' => 'app.contacts', 'icon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'],
-            ['label' => __('app.leads'), 'route' => 'app.leads', 'icon' => 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
-            ['label' => __('app.products'), 'route' => 'app.products', 'icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4'],
-            ['label' => __('app.orders'), 'route' => 'app.orders', 'icon' => 'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z'],
-            ['label' => __('app.support'), 'route' => 'app.support', 'icon' => 'M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z'],
+            ['label' => __('app.dashboard'), 'route' => 'app.dashboard', 'permission' => 'dashboard.view', 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
+            ['label' => __('app.inbox'), 'route' => 'app.inbox', 'permission' => 'conversations.view', 'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'],
+            ['label' => __('app.contacts'), 'route' => 'app.contacts', 'permission' => 'contacts.view', 'icon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'],
+            ['label' => __('app.leads'), 'route' => 'app.leads', 'permission' => 'leads.view', 'icon' => 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
+            ['label' => __('app.products'), 'route' => 'app.products', 'permission' => 'products.view', 'icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4'],
+            ['label' => __('app.orders'), 'route' => 'app.orders', 'permission' => 'orders.view', 'icon' => 'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z'],
+            ['label' => __('app.support'), 'route' => 'app.support', 'permission' => 'support.view', 'icon' => 'M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z'],
         ];
+
+        if ($variant !== 'platform' && auth('web')->check()) {
+            $navUser = auth('web')->user();
+            $items = array_values(array_filter($items, function (array $item) use ($navUser) {
+                return empty($item['permission']) || $navUser->can($item['permission']);
+            }));
+        }
 
         if ($variant !== 'platform' && auth('web')->check() && auth('web')->user()->can('billing.manage')) {
             $items[] = ['label' => __('app.billing'), 'route' => 'app.billing', 'icon' => 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z'];
         }
 
-        if ($variant !== 'platform' && auth('web')->check() && auth('web')->user()->can('users.manage')) {
-            $items[] = ['label' => __('app.team'), 'route' => 'app.team', 'icon' => 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z'];
+        if ($variant !== 'platform' && auth('web')->check()) {
+            $staffUser = auth('web')->user();
+            if ($staffUser->is_tenant_owner || $staffUser->can('users.manage') || $staffUser->can('team.view') || $staffUser->can('roles.view')) {
+                $staffChildren = [];
+                if ($staffUser->can('team.view') || $staffUser->can('users.manage')) {
+                    $staffChildren[] = ['label' => __('app.team'), 'route' => 'app.team'];
+                }
+                if ($staffUser->can('roles.view') || $staffUser->can('users.manage')) {
+                    $staffChildren[] = ['label' => __('app.roles'), 'route' => 'app.roles'];
+                }
+
+                if ($staffChildren !== []) {
+                    $items[] = [
+                        'label' => __('app.staff_and_roles'),
+                        'route' => $staffChildren[0]['route'],
+                        'icon' => 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
+                        'children' => $staffChildren,
+                    ];
+                }
+            }
         }
 
         if ($variant !== 'platform' && auth('web')->check() && (auth('web')->user()->is_tenant_owner || auth('web')->user()->can('settings.manage'))) {
@@ -65,14 +90,40 @@
     {{-- Navigation (scrollable) --}}
     <nav class="crm-sidebar-nav flex-1 space-y-1 overflow-y-auto px-3 py-4">
         @foreach ($items as $item)
-            @php $active = request()->routeIs($item['route']); @endphp
-            <a href="{{ Route::has($item['route']) ? route($item['route'], ['locale' => $locale]) : '#' }}"
-               @class(['crm-sidebar-link', 'crm-sidebar-link-active' => $active])>
-                <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="{{ $item['icon'] }}" />
-                </svg>
-                <span class="truncate">{{ $item['label'] }}</span>
-            </a>
+            @php
+                $childRoutes = collect($item['children'] ?? [])->pluck('route');
+                $groupActive = $childRoutes->contains(fn ($route) => request()->routeIs($route))
+                    || (isset($item['route']) && request()->routeIs($item['route']));
+            @endphp
+            @if (! empty($item['children']))
+                <div>
+                    <a href="{{ Route::has($item['route']) ? route($item['route'], ['locale' => $locale]) : '#' }}"
+                       @class(['crm-sidebar-link', 'crm-sidebar-link-active' => $groupActive && ! $childRoutes->contains(fn ($route) => request()->routeIs($route))])>
+                        <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="{{ $item['icon'] }}" />
+                        </svg>
+                        <span class="truncate">{{ $item['label'] }}</span>
+                    </a>
+                    <div class="ms-4 mt-1 space-y-1 border-s border-slate-700/50 ps-3">
+                        @foreach ($item['children'] as $child)
+                            @php $childActive = request()->routeIs($child['route']) || ($child['route'] === 'app.roles' && request()->routeIs('app.roles.*')); @endphp
+                            <a href="{{ Route::has($child['route']) ? route($child['route'], ['locale' => $locale]) : '#' }}"
+                               @class(['crm-sidebar-link crm-sidebar-link-child', 'crm-sidebar-link-active' => $childActive])>
+                                <span class="truncate">{{ $child['label'] }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @else
+                @php $active = request()->routeIs($item['route']); @endphp
+                <a href="{{ Route::has($item['route']) ? route($item['route'], ['locale' => $locale]) : '#' }}"
+                   @class(['crm-sidebar-link', 'crm-sidebar-link-active' => $active])>
+                    <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="{{ $item['icon'] }}" />
+                    </svg>
+                    <span class="truncate">{{ $item['label'] }}</span>
+                </a>
+            @endif
         @endforeach
     </nav>
 

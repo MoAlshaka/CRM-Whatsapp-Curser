@@ -17,6 +17,8 @@ return [
     'products' => 'Products',
     'billing' => 'Billing',
     'team' => 'Team',
+    'roles' => 'Roles',
+    'staff_and_roles' => 'Staff & roles',
     'reports' => 'Reports',
     'tenants' => 'Tenants',
     'plans' => 'Plans',

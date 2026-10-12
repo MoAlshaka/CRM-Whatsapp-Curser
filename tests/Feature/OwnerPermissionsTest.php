@@ -66,4 +66,13 @@ class OwnerPermissionsTest extends TestCase
 
         $this->assertTrue($this->owner->hasRole(RolesAndPermissionsSeeder::ROLE_OWNER));
     }
+
+    public function test_owner_has_every_permission(): void
+    {
+        app(PermissionRegistrar::class)->setPermissionsTeamId($this->owner->tenant_id);
+
+        foreach (RolesAndPermissionsSeeder::PERMISSIONS as $permission) {
+            $this->assertTrue($this->owner->can($permission), $permission);
+        }
+    }
 }

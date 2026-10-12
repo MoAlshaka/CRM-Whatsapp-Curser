@@ -1,8 +1,10 @@
 <?php
 
 use App\Actions\Team\CreateTeamMemberAction;
+use App\Actions\Team\DeleteTeamMemberAction;
+use App\Actions\Team\UpdateOwnProfileAction;
 use App\Models\User;
-use App\Support\TenantRoleCatalog;
+use App\Support\TenantRoles;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -15,34 +17,81 @@ new #[Layout('layouts.app')] class extends Component
 
     public bool $showForm = false;
 
+    public bool $showEditForm = false;
+
     public string $formName = '';
 
     public string $formEmail = '';
 
     public string $formPassword = '';
 
-    public string $formRole = 'sales_agent';
+    public string $formRole = '';
 
     public function mount(): void
     {
-        abort_unless(auth()->user()?->can('users.manage'), 403);
+        abort_unless(auth()->user()?->can('team.view') || auth()->user()?->can('users.manage'), 403);
     }
 
     public function openCreateForm(): void
     {
+        abort_unless(auth()->user()?->can('team.create') || auth()->user()?->can('users.manage'), 403);
         $this->resetForm();
+        $this->formRole = (string) (TenantRoles::assignableForTenant((int) auth()->user()->tenant_id)->first()?->name ?? '');
         $this->showForm = true;
+    }
+
+    public function openEditSelf(): void
+    {
+        $user = auth()->user();
+        abort_unless($user, 403);
+
+        $this->formName = $user->name;
+        $this->formEmail = $user->email;
+        $this->formPassword = '';
+        $this->showEditForm = true;
+        $this->resetValidation();
+    }
+
+    public function saveProfile(UpdateOwnProfileAction $action): void
+    {
+        $user = auth()->user();
+        abort_unless($user, 403);
+
+        $validated = $this->validate([
+            'formName' => ['required', 'string', 'max:255'],
+            'formEmail' => ['required', 'email', 'max:255'],
+            'formPassword' => ['nullable', 'string', 'min:8'],
+        ]);
+
+        try {
+            $action->execute($user, [
+                'name' => $validated['formName'],
+                'email' => $validated['formEmail'],
+                'password' => $validated['formPassword'] ?? '',
+            ]);
+        } catch (ValidationException $exception) {
+            foreach ($exception->errors() as $field => $messages) {
+                $this->addError($field === 'email' ? 'formEmail' : 'formName', $messages[0]);
+            }
+
+            return;
+        }
+
+        $this->showEditForm = false;
+        $this->dispatch('notify', type: 'success', message: __('team.profile_saved'));
     }
 
     public function save(CreateTeamMemberAction $action): void
     {
-        abort_unless(auth()->user()?->can('users.manage'), 403);
+        abort_unless(auth()->user()?->can('team.create') || auth()->user()?->can('users.manage'), 403);
+
+        $roleNames = TenantRoles::assignableForTenant((int) auth()->user()->tenant_id)->pluck('name')->all();
 
         $validated = $this->validate([
             'formName' => ['required', 'string', 'max:255'],
             'formEmail' => ['required', 'email', 'max:255'],
             'formPassword' => ['required', 'string', 'min:8'],
-            'formRole' => ['required', Rule::in(TenantRoleCatalog::assignableRoles())],
+            'formRole' => ['required', 'string', Rule::in($roleNames)],
         ]);
 
         try {
@@ -70,12 +119,31 @@ new #[Layout('layouts.app')] class extends Component
         $this->dispatch('notify', type: 'success', message: __('team.created'));
     }
 
+    public function deleteMember(int $memberId, DeleteTeamMemberAction $action): void
+    {
+        abort_unless(auth()->user()?->can('users.manage') || auth()->user()?->is_tenant_owner, 403);
+
+        $member = User::query()
+            ->where('tenant_id', auth()->user()->tenant_id)
+            ->findOrFail($memberId);
+
+        try {
+            $action->execute($member, auth()->user());
+        } catch (ValidationException $exception) {
+            $this->dispatch('notify', type: 'error', message: collect($exception->errors())->flatten()->first() ?: __('team.cannot_delete_owner'));
+
+            return;
+        }
+
+        $this->dispatch('notify', type: 'success', message: __('team.deleted'));
+    }
+
     private function resetForm(): void
     {
         $this->formName = '';
         $this->formEmail = '';
         $this->formPassword = '';
-        $this->formRole = 'sales_agent';
+        $this->formRole = '';
         $this->resetValidation();
     }
 
@@ -83,7 +151,7 @@ new #[Layout('layouts.app')] class extends Component
     {
         return [
             'members' => User::query()->with('roles')->orderBy('name')->get(),
-            'roles' => TenantRoleCatalog::assignableRoles(),
+            'roles' => TenantRoles::assignableForTenant((int) auth()->user()->tenant_id),
         ];
     }
 };
@@ -95,7 +163,9 @@ new #[Layout('layouts.app')] class extends Component
             <h2 class="text-xl font-semibold text-text-primary">{{ __('team.title') }}</h2>
             <p class="text-sm text-text-secondary">{{ __('team.subtitle') }}</p>
         </div>
-        <button type="button" wire:click="openCreateForm" class="crm-btn-primary !w-auto px-5 py-2.5">{{ __('team.add') }}</button>
+        @canany(['team.create', 'users.manage'])
+            <button type="button" wire:click="openCreateForm" class="crm-btn-primary !w-auto px-5 py-2.5">{{ __('team.add') }}</button>
+        @endcanany
     </div>
 
     <div class="crm-card overflow-x-auto">
@@ -105,6 +175,7 @@ new #[Layout('layouts.app')] class extends Component
                     <th class="px-4 py-3 text-start">{{ __('team.name') }}</th>
                     <th class="px-4 py-3 text-start">{{ __('team.email') }}</th>
                     <th class="px-4 py-3 text-start">{{ __('team.role') }}</th>
+                    <th class="px-4 py-3 text-start">{{ __('team.actions') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -119,14 +190,24 @@ new #[Layout('layouts.app')] class extends Component
                         <td class="px-4 py-3 text-text-secondary">{{ $member->email }}</td>
                         <td class="px-4 py-3">
                             @if ($member->roles->isNotEmpty())
-                                {{ __('team.roles.'.$member->roles->first()->name, [], app()->getLocale()) !== 'team.roles.'.$member->roles->first()->name ? __('team.roles.'.$member->roles->first()->name) : $member->roles->first()->name }}
+                                {{ \App\Support\TenantRoles::label($member->roles->first()) }}
                             @else
                                 —
                             @endif
                         </td>
+                        <td class="px-4 py-3">
+                            <div class="flex gap-3">
+                                @if (auth()->id() === $member->id)
+                                    <button type="button" wire:click="openEditSelf" class="text-primary hover:underline">{{ __('team.edit') }}</button>
+                                @endif
+                                @if (! $member->is_tenant_owner && (auth()->user()?->is_tenant_owner || auth()->user()?->can('users.manage')))
+                                    <button type="button" wire:click="deleteMember({{ $member->id }})" wire:confirm="{{ __('team.confirm_delete') }}" class="text-red-400 hover:underline">{{ __('team.delete') }}</button>
+                                @endif
+                            </div>
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="3" class="px-4 py-8 text-center text-text-secondary">{{ __('team.no_members') }}</td></tr>
+                    <tr><td colspan="4" class="px-4 py-8 text-center text-text-secondary">{{ __('team.no_members') }}</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -135,6 +216,10 @@ new #[Layout('layouts.app')] class extends Component
     @if ($showForm)
         <x-ui.modal :title="__('team.add')">
             <form wire:submit="save" class="space-y-4">
+                    @if ($roles->isEmpty())
+                        <p class="text-sm text-text-secondary">{{ __('team.create_role_first') }}</p>
+                        <a href="{{ route('app.roles.create', ['locale' => app()->getLocale()]) }}" class="text-sm text-primary hover:underline">{{ __('roles.add') }}</a>
+                    @else
                     <div>
                         <label class="mb-1 block text-sm text-text-secondary">{{ __('team.name') }}</label>
                         <input wire:model="formName" type="text" class="crm-input">
@@ -154,15 +239,44 @@ new #[Layout('layouts.app')] class extends Component
                         <label class="mb-1 block text-sm text-text-secondary">{{ __('team.role') }}</label>
                         <select wire:model="formRole" class="crm-input">
                             @foreach ($roles as $role)
-                                <option value="{{ $role }}">{{ __('team.roles.'.$role) }}</option>
+                                <option value="{{ $role->name }}">{{ \App\Support\TenantRoles::label($role) }}</option>
                             @endforeach
                         </select>
                     </div>
+                    @endif
                     <div class="flex justify-end gap-3">
                         <button type="button" wire:click="$set('showForm', false)" class="crm-btn-secondary">{{ __('team.cancel') }}</button>
-                        <button type="submit" class="crm-btn-primary !w-auto px-5">{{ __('team.save') }}</button>
+                        @if ($roles->isNotEmpty())
+                            <button type="submit" class="crm-btn-primary !w-auto px-5">{{ __('team.save') }}</button>
+                        @endif
                     </div>
                 </form>
+        </x-ui.modal>
+    @endif
+
+    @if ($showEditForm)
+        <x-ui.modal :title="__('team.edit_profile')">
+            <form wire:submit="saveProfile" class="space-y-4">
+                <div>
+                    <label class="mb-1 block text-sm text-text-secondary">{{ __('team.name') }}</label>
+                    <input wire:model="formName" type="text" class="crm-input">
+                    @error('formName') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm text-text-secondary">{{ __('team.email') }}</label>
+                    <input wire:model="formEmail" type="email" class="crm-input">
+                    @error('formEmail') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm text-text-secondary">{{ __('team.password_optional') }}</label>
+                    <input wire:model="formPassword" type="password" class="crm-input">
+                    @error('formPassword') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button type="button" wire:click="$set('showEditForm', false)" class="crm-btn-secondary">{{ __('team.cancel') }}</button>
+                    <button type="submit" class="crm-btn-primary !w-auto px-5">{{ __('team.save') }}</button>
+                </div>
+            </form>
         </x-ui.modal>
     @endif
 </div>

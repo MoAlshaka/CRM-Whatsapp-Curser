@@ -2,6 +2,7 @@
 
 use App\Actions\Onboarding\CompleteOnboardingAction;
 use App\Actions\Products\CreateProductAction;
+use App\Actions\Roles\CreateTenantRoleAction;
 use App\Actions\Team\CreateTeamMemberAction;
 use App\Actions\WhatsApp\CreateWhatsAppChannelAction;
 use App\Support\TenantRoleCatalog;
@@ -30,7 +31,7 @@ new #[Layout('layouts.onboarding')] class extends Component
 
     public string $invitePassword = '';
 
-    public string $inviteRole = 'sales_agent';
+    public string $inviteRole = '';
 
     public string $productName = '';
 
@@ -55,7 +56,7 @@ new #[Layout('layouts.onboarding')] class extends Component
         $this->companyDisplayName = $tenant->settings?->company_display_name ?: $tenant->name;
         $this->timezone = $tenant->settings?->timezone ?: 'Africa/Cairo';
         $this->currency = $tenant->settings?->currency ?: 'EGP';
-        $this->inviteRole = TenantRoleCatalog::SALES_AGENT;
+        $this->inviteRole = '';
     }
 
     public function saveCompany(): void
@@ -99,15 +100,20 @@ new #[Layout('layouts.onboarding')] class extends Component
         $this->step = 3;
     }
 
-    public function saveTeam(CreateTeamMemberAction $action): void
+    public function saveTeam(CreateTeamMemberAction $action, CreateTenantRoleAction $createRole): void
     {
         if ($this->inviteEmail !== '' || $this->inviteName !== '') {
             $this->validate([
                 'inviteName' => ['required', 'string', 'max:255'],
                 'inviteEmail' => ['required', 'email', 'max:255'],
                 'invitePassword' => ['required', 'string', 'min:8'],
-                'inviteRole' => ['required', 'in:admin,sales_agent,viewer'],
+                'inviteRole' => ['required', 'string', 'max:255'],
             ]);
+
+            $createRole->execute([
+                'name' => $this->inviteRole,
+                'permissions' => TenantRoleCatalog::starterPermissions(),
+            ], auth('web')->user());
 
             $action->execute([
                 'name' => $this->inviteName,
@@ -258,11 +264,8 @@ new #[Layout('layouts.onboarding')] class extends Component
                         </div>
                         <div>
                             <label class="mb-1 block text-sm text-text-secondary">{{ __('team.role') }}</label>
-                            <select wire:model="inviteRole" class="crm-input">
-                                @foreach (['admin', 'sales_agent', 'viewer'] as $role)
-                                    <option value="{{ $role }}">{{ __('team.roles.'.$role) }}</option>
-                                @endforeach
-                            </select>
+                            <input wire:model="inviteRole" type="text" class="crm-input" placeholder="{{ __('onboarding.custom_role_placeholder') }}">
+                            @error('inviteRole') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
                         </div>
                     </div>
                     <div class="flex justify-end gap-3">

@@ -15,25 +15,30 @@ final class EnsureTenantRolesAction
     {
         app(PermissionRegistrar::class)->setPermissionsTeamId($tenant->id);
 
-        foreach (TenantRoleCatalog::definitions() as $roleName => $permissions) {
-            $role = Role::query()->firstOrCreate([
-                'name' => $roleName,
-                'guard_name' => 'web',
-                'tenant_id' => $tenant->id,
-            ]);
+        foreach (TenantRoleCatalog::retiredNames() as $retiredName) {
+            $retired = Role::query()
+                ->where('tenant_id', $tenant->id)
+                ->where('name', $retiredName)
+                ->first();
 
-            $role->syncPermissions(
-                Permission::query()->whereIn('name', $permissions)->where('guard_name', 'web')->pluck('name')
-            );
+            if (! $retired) {
+                continue;
+            }
+
+            $retired->users()->detach();
+            $retired->syncPermissions([]);
+            $retired->delete();
         }
 
-        Role::query()->firstOrCreate(
+        $ownerRole = Role::query()->firstOrCreate(
             [
                 'name' => RolesAndPermissionsSeeder::ROLE_OWNER,
                 'guard_name' => 'web',
                 'tenant_id' => $tenant->id,
             ]
-        )->syncPermissions(
+        );
+        $ownerRole->forceFill(['is_system' => true])->save();
+        $ownerRole->syncPermissions(
             Permission::query()->where('guard_name', 'web')->pluck('name')
         );
     }
