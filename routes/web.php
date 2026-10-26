@@ -44,7 +44,7 @@ Route::group([
 
     Route::prefix('app')
         ->name('app.')
-        ->middleware(['tenant.web.auth', 'tenant.scoped', 'verified'])
+        ->middleware(['tenant.web.auth', 'tenant.scoped', 'verified', 'subscription.active'])
         ->group(function (): void {
             Route::livewire('/onboarding', 'app.onboarding.wizard')->name('onboarding');
 

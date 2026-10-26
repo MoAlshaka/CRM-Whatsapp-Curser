@@ -73,12 +73,12 @@ new #[Layout('layouts.app')] class extends Component
         $this->authorize('create', Lead::class);
 
         $validated = $this->validate([
-            'formContactId' => ['required', 'integer', Rule::exists('contacts', 'id')->where('tenant_id', tenant_id())],
+            'formContactId' => ['required', 'integer', Rule::exists('contacts', 'id')->where('tenant_id', current_tenant_id())],
             'formValue' => ['nullable', 'numeric', 'min:0'],
             'formSource' => ['required', 'string', 'max:64'],
-            'formOwnerId' => ['required', 'integer', Rule::exists('users', 'id')->where('tenant_id', tenant_id())],
+            'formOwnerId' => ['required', 'integer', Rule::exists('users', 'id')->where('tenant_id', current_tenant_id())],
             'formStageId' => ['required', 'integer', Rule::exists('pipeline_stages', 'id')],
-            'pipelineId' => ['required', 'integer', Rule::exists('pipelines', 'id')->where('tenant_id', tenant_id())],
+            'pipelineId' => ['required', 'integer', Rule::exists('pipelines', 'id')->where('tenant_id', current_tenant_id())],
         ]);
 
         try {
@@ -166,7 +166,7 @@ new #[Layout('layouts.app')] class extends Component
             'pipelines' => $pipelines,
             'stages' => $stages,
             'leadsByStage' => $leadsByStage,
-            'owners' => User::query()->orderBy('name')->get(['id', 'name']),
+            'owners' => User::query()->forCurrentTenant()->orderBy('name')->get(['id', 'name']),
             'contacts' => Contact::query()->orderBy('name')->get(['id', 'name', 'phone']),
             'sources' => ['manual', 'whatsapp', 'facebook', 'instagram', 'website', 'referral', 'google', 'walk_in'],
         ];
@@ -190,34 +190,42 @@ new #[Layout('layouts.app')] class extends Component
 
     <div class="crm-card mb-6 space-y-4">
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-6">
-            <select wire:model.live="pipelineId" class="crm-input">
+            <x-ui.select-menu>
+<select wire:model.live="pipelineId" class="crm-input">
                 @foreach ($pipelines as $pipeline)
                     <option value="{{ $pipeline->id }}">{{ $pipeline->name }}</option>
                 @endforeach
             </select>
+</x-ui.select-menu>
 
             <input wire:model.live.debounce.300ms="search" type="search" class="crm-input xl:col-span-2" placeholder="{{ __('leads.search_placeholder') }}">
 
-            <select wire:model.live="status" class="crm-input">
+            <x-ui.select-menu>
+<select wire:model.live="status" class="crm-input">
                 <option value="">{{ __('leads.all_statuses') }}</option>
                 <option value="open">{{ __('leads.status_open') }}</option>
                 <option value="won">{{ __('leads.status_won') }}</option>
                 <option value="lost">{{ __('leads.status_lost') }}</option>
             </select>
+</x-ui.select-menu>
 
-            <select wire:model.live="ownerId" class="crm-input">
+            <x-ui.select-menu>
+<select wire:model.live="ownerId" class="crm-input">
                 <option value="">{{ __('leads.all_owners') }}</option>
                 @foreach ($owners as $owner)
                     <option value="{{ $owner->id }}">{{ $owner->name }}</option>
                 @endforeach
             </select>
+</x-ui.select-menu>
 
-            <select wire:model.live="source" class="crm-input">
+            <x-ui.select-menu>
+<select wire:model.live="source" class="crm-input">
                 <option value="">{{ __('leads.all_sources') }}</option>
                 @foreach ($sources as $sourceOption)
                     <option value="{{ $sourceOption }}">{{ ucfirst(str_replace('_', ' ', $sourceOption)) }}</option>
                 @endforeach
             </select>
+</x-ui.select-menu>
         </div>
 
         @if ($search || $status || $ownerId || $source)
@@ -248,7 +256,8 @@ new #[Layout('layouts.app')] class extends Component
                             @can('update', $lead)
                                 <div class="mt-3">
                                     <label class="mb-1 block text-xs text-text-secondary">{{ __('leads.move_stage') }}</label>
-                                    <select
+                                    <x-ui.select-menu>
+<select
                                         class="crm-input !py-2 text-xs"
                                         wire:change="moveLead({{ $lead->id }}, $event.target.value)"
                                     >
@@ -256,6 +265,7 @@ new #[Layout('layouts.app')] class extends Component
                                             <option value="{{ $stageOption->id }}" @selected($stageOption->id === $lead->stage_id)>{{ $stageOption->name }}</option>
                                         @endforeach
                                     </select>
+</x-ui.select-menu>
                                 </div>
                             @endcan
                         </div>
@@ -272,12 +282,14 @@ new #[Layout('layouts.app')] class extends Component
             <form wire:submit="saveLead" class="space-y-4">
                     <div>
                         <label class="mb-1 block text-sm text-text-secondary">{{ __('leads.contact') }}</label>
-                        <select wire:model="formContactId" class="crm-input">
+                        <x-ui.select-menu>
+<select wire:model="formContactId" class="crm-input">
                             <option value="">{{ __('leads.select_contact') }}</option>
                             @foreach ($contacts as $contact)
                                 <option value="{{ $contact->id }}">{{ $contact->name }} ({{ $contact->phone }})</option>
                             @endforeach
                         </select>
+</x-ui.select-menu>
                         @error('formContactId') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
                     </div>
 
@@ -288,31 +300,37 @@ new #[Layout('layouts.app')] class extends Component
                         </div>
                         <div>
                             <label class="mb-1 block text-sm text-text-secondary">{{ __('leads.source') }}</label>
-                            <select wire:model="formSource" class="crm-input">
+                            <x-ui.select-menu>
+<select wire:model="formSource" class="crm-input">
                                 @foreach ($sources as $sourceOption)
                                     <option value="{{ $sourceOption }}">{{ ucfirst(str_replace('_', ' ', $sourceOption)) }}</option>
                                 @endforeach
                             </select>
+</x-ui.select-menu>
                         </div>
                     </div>
 
                     <div class="grid gap-4 md:grid-cols-2">
                         <div>
                             <label class="mb-1 block text-sm text-text-secondary">{{ __('leads.stage') }}</label>
-                            <select wire:model="formStageId" class="crm-input">
+                            <x-ui.select-menu>
+<select wire:model="formStageId" class="crm-input">
                                 @foreach ($stages as $stage)
                                     <option value="{{ $stage->id }}">{{ $stage->name }}</option>
                                 @endforeach
                             </select>
+</x-ui.select-menu>
                             @error('formStageId') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label class="mb-1 block text-sm text-text-secondary">{{ __('leads.owner') }}</label>
-                            <select wire:model="formOwnerId" class="crm-input">
+                            <x-ui.select-menu>
+<select wire:model="formOwnerId" class="crm-input">
                                 @foreach ($owners as $owner)
                                     <option value="{{ $owner->id }}">{{ $owner->name }}</option>
                                 @endforeach
                             </select>
+</x-ui.select-menu>
                         </div>
                     </div>
 

@@ -201,28 +201,34 @@ new #[Layout('layouts.app')] class extends Component
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-sm text-text-secondary mb-1">{{ __('settings.timezone') }}</label>
-                        <select wire:model="timezone" class="crm-input">
+                        <x-ui.select-menu>
+<select wire:model="timezone" class="crm-input">
                             @foreach (timezone_identifiers_list() as $tz)
                                 <option value="{{ $tz }}">{{ $tz }}</option>
                             @endforeach
                         </select>
+</x-ui.select-menu>
                     </div>
                     <div>
                         <label class="block text-sm text-text-secondary mb-1">{{ __('settings.locale') }}</label>
-                        <select wire:model="locale" class="crm-input">
+                        <x-ui.select-menu>
+<select wire:model="locale" class="crm-input">
                             <option value="ar">العربية</option>
                             <option value="en">English</option>
                         </select>
+</x-ui.select-menu>
                     </div>
                     <div>
                         <label class="block text-sm text-text-secondary mb-1">{{ __('settings.currency') }}</label>
-                        <select wire:model="currency" class="crm-input">
+                        <x-ui.select-menu>
+<select wire:model="currency" class="crm-input">
                             <option value="EGP">EGP - جنيه مصري</option>
                             <option value="SAR">SAR - ريال سعودي</option>
                             <option value="AED">AED - درهم إماراتي</option>
                             <option value="USD">USD - US Dollar</option>
                             <option value="EUR">EUR - Euro</option>
                         </select>
+</x-ui.select-menu>
                     </div>
                 </div>
             </div>
@@ -275,12 +281,14 @@ new #[Layout('layouts.app')] class extends Component
                     </label>
                     <div>
                         <label class="block text-sm text-text-secondary mb-1">{{ __('settings.default_pipeline') }}</label>
-                        <select wire:model="default_pipeline_id" class="crm-input max-w-xs">
+                        <x-ui.select-menu>
+<select wire:model="default_pipeline_id" class="crm-input max-w-xs">
                             <option value="">{{ __('settings.default_pipeline_placeholder') }}</option>
                             @foreach ($pipelines as $id => $name)
                                 <option value="{{ $id }}">{{ $name }}</option>
                             @endforeach
                         </select>
+</x-ui.select-menu>
                     </div>
                 </div>
             </div>

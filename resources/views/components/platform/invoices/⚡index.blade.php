@@ -41,13 +41,15 @@ new #[Layout('layouts.platform')] class extends Component
 
     <div class="mb-4 flex flex-wrap gap-3">
         <input wire:model.live.debounce.300ms="search" type="search" class="crm-input max-w-xs" placeholder="{{ __('billing.search_invoice') }}">
-        <select wire:model.live="statusFilter" class="crm-input max-w-[180px]">
+        <x-ui.select-menu>
+<select wire:model.live="statusFilter" class="crm-input max-w-[180px]">
             <option value="">{{ __('billing.all_statuses') }}</option>
             <option value="open">{{ __('billing.invoice_status_open') }}</option>
             <option value="paid">{{ __('billing.invoice_status_paid') }}</option>
             <option value="failed">{{ __('billing.invoice_status_failed') }}</option>
             <option value="void">{{ __('billing.invoice_status_void') }}</option>
         </select>
+</x-ui.select-menu>
     </div>
 
     <div class="crm-card overflow-x-auto">

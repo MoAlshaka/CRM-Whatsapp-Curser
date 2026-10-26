@@ -70,8 +70,12 @@ new #[Layout('layouts.platform')] class extends Component
                         <td class="px-4 py-3 text-text-muted">{{ $job->failed_at }}</td>
                         <td class="px-4 py-3">
                             <div class="flex gap-2">
-                                <button type="button" wire:click="retry('{{ $job->uuid }}')" class="text-primary hover:underline">{{ __('platform.retry') }}</button>
-                                <button type="button" wire:click="forget('{{ $job->uuid }}')" class="text-red-400 hover:underline">{{ __('platform.forget') }}</button>
+                                <button type="button" wire:click="retry('{{ $job->uuid }}')" class="inline-flex rounded-md p-1.5 text-primary hover:text-primary-hover" title="{{ __('platform.retry') }}" aria-label="{{ __('platform.retry') }}">
+                                    <x-ui.action-icon name="retry" />
+                                </button>
+                                <button type="button" wire:click="forget('{{ $job->uuid }}')" class="inline-flex rounded-md p-1.5 text-red-400 hover:text-red-300" title="{{ __('platform.forget') }}" aria-label="{{ __('platform.forget') }}">
+                                    <x-ui.action-icon name="delete" />
+                                </button>
                             </div>
                         </td>
                     </tr>

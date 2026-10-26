@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -35,6 +36,15 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Livewire::addPersistentMiddleware([
+            \App\Http\Middleware\SetLocale::class,
+            \App\Http\Middleware\AuthenticateTenantWebUser::class,
+            \App\Http\Middleware\SetTenantContext::class,
+            \App\Http\Middleware\EnsureEmailIsVerified::class,
+            \App\Http\Middleware\EnsureOnboardingCompleted::class,
+            \App\Http\Middleware\EnsureSubscriptionIsActive::class,
+        ]);
+
         Gate::before(function ($user, string $ability): ?bool {
             if ($user instanceof User && $user->is_tenant_owner) {
                 return true;

@@ -49,8 +49,8 @@ new #[Layout('layouts.app')] class extends Component
         $this->authorize('create', Order::class);
 
         $validated = $this->validate([
-            'formContactId' => ['required', 'integer', Rule::exists('contacts', 'id')->where('tenant_id', tenant_id())],
-            'formProductId' => ['required', 'integer', Rule::exists('products', 'id')->where('tenant_id', tenant_id())],
+            'formContactId' => ['required', 'integer', Rule::exists('contacts', 'id')->where('tenant_id', current_tenant_id())],
+            'formProductId' => ['required', 'integer', Rule::exists('products', 'id')->where('tenant_id', current_tenant_id())],
             'formQuantity' => ['required', 'integer', 'min:1'],
             'formNotes' => ['nullable', 'string'],
         ]);
@@ -149,6 +149,7 @@ new #[Layout('layouts.app')] class extends Component
         <div>
             <h2 class="text-xl font-semibold text-text-primary">{{ __('orders.title') }}</h2>
             <p class="text-sm text-text-secondary">{{ __('orders.subtitle') }}</p>
+            <p class="mt-1 text-sm text-text-secondary">{{ __('orders.flow_hint') }}</p>
         </div>
         @can('create', App\Models\Order::class)
             <button type="button" wire:click="openCreateForm" class="crm-btn-primary !w-auto px-5 py-2.5">{{ __('orders.add') }}</button>
@@ -157,12 +158,14 @@ new #[Layout('layouts.app')] class extends Component
 
     <div class="crm-card mb-6 grid gap-4 md:grid-cols-3">
         <input wire:model.live.debounce.300ms="search" type="search" class="crm-input md:col-span-2" placeholder="{{ __('orders.search_placeholder') }}">
-        <select wire:model.live="status" class="crm-input">
+        <x-ui.select-menu>
+<select wire:model.live="status" class="crm-input">
             <option value="">{{ __('orders.all_statuses') }}</option>
             @foreach ($statuses as $statusOption)
                 <option value="{{ $statusOption }}">{{ __('orders.status_'.$statusOption) }}</option>
             @endforeach
         </select>
+</x-ui.select-menu>
     </div>
 
     <div class="crm-card overflow-x-auto">
@@ -179,27 +182,38 @@ new #[Layout('layouts.app')] class extends Component
             <tbody>
                 @forelse ($orders as $order)
                     <tr class="border-b border-slate-700/30" wire:key="order-{{ $order->id }}">
-                        <td class="px-4 py-3 font-medium text-text-primary">{{ $order->number }}</td>
+                        <td class="px-4 py-3 font-medium">
+                            <a href="{{ route('app.orders.show', ['locale' => app()->getLocale(), 'order' => $order]) }}" class="text-primary hover:underline">{{ $order->number }}</a>
+                        </td>
                         <td class="px-4 py-3">{{ $order->contact?->name }}</td>
                         <td class="px-4 py-3">{{ __('orders.status_'.$order->status->value) }}</td>
                         <td class="px-4 py-3">{{ number_format((float) $order->grand_total, 2) }} {{ $order->currency }}</td>
                         <td class="px-4 py-3 text-end">
+                            <div class="flex items-center justify-end gap-1">
+                            <a href="{{ route('app.orders.show', ['locale' => app()->getLocale(), 'order' => $order]) }}" class="inline-flex rounded-md p-1.5 text-text-secondary hover:text-text-primary" title="{{ __('orders.view') }}" aria-label="{{ __('orders.view') }}">
+                                <x-ui.action-icon name="view" />
+                            </a>
                             @can('orders.change_status')
                                 @php $next = $this->nextStatuses($order); @endphp
                                 @if ($next !== [])
-                                    <select class="crm-input !w-auto !py-1.5 text-xs" wire:change="changeStatus({{ $order->id }}, $event.target.value)">
+                                    <x-ui.select-menu>
+<select class="crm-input !w-auto !py-1.5 text-xs" wire:change="changeStatus({{ $order->id }}, $event.target.value)">
                                         <option value="">{{ __('orders.change_status') }}</option>
                                         @foreach ($next as $statusOption)
                                             <option value="{{ $statusOption->value }}">{{ __('orders.status_'.$statusOption->value) }}</option>
                                         @endforeach
                                     </select>
+</x-ui.select-menu>
                                 @endif
                             @endcan
                             @can('cancel', $order)
                                 @if (! $order->status->isTerminal())
-                                    <button type="button" wire:click="cancelOrder({{ $order->id }})" class="ms-2 text-xs text-red-400">{{ __('orders.cancel') }}</button>
+                                    <button type="button" wire:click="cancelOrder({{ $order->id }})" class="inline-flex rounded-md p-1.5 text-red-400 hover:text-red-300" title="{{ __('orders.cancel') }}" aria-label="{{ __('orders.cancel') }}">
+                                        <x-ui.action-icon name="cancel" />
+                                    </button>
                                 @endif
                             @endcan
+                            </div>
                         </td>
                     </tr>
                 @empty
@@ -215,23 +229,27 @@ new #[Layout('layouts.app')] class extends Component
             <form wire:submit="save" class="space-y-4">
                     <div>
                         <label class="mb-1 block text-sm text-text-secondary">{{ __('orders.contact') }}</label>
-                        <select wire:model="formContactId" class="crm-input">
+                        <x-ui.select-menu>
+<select wire:model="formContactId" class="crm-input">
                             <option value="">{{ __('orders.select_contact') }}</option>
                             @foreach ($contacts as $contact)
                                 <option value="{{ $contact->id }}">{{ $contact->name }}</option>
                             @endforeach
                         </select>
+</x-ui.select-menu>
                         @error('formContactId') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
                     </div>
                     <div class="grid gap-4 md:grid-cols-2">
                         <div>
                             <label class="mb-1 block text-sm text-text-secondary">{{ __('orders.product') }}</label>
-                            <select wire:model="formProductId" class="crm-input">
+                            <x-ui.select-menu>
+<select wire:model="formProductId" class="crm-input">
                                 <option value="">{{ __('orders.select_product') }}</option>
                                 @foreach ($products as $product)
                                     <option value="{{ $product->id }}">{{ $product->name }} ({{ number_format((float) $product->sale_price, 2) }})</option>
                                 @endforeach
                             </select>
+</x-ui.select-menu>
                             @error('formProductId') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
                         </div>
                         <div>

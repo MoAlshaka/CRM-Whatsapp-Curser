@@ -195,22 +195,26 @@ new #[Layout('layouts.onboarding')] class extends Component
                     <div class="grid gap-4 md:grid-cols-2">
                         <div>
                             <label class="mb-1 block text-sm text-text-secondary">{{ __('onboarding.timezone') }}</label>
-                            <select wire:model="timezone" class="crm-input">
+                            <x-ui.select-menu>
+<select wire:model="timezone" class="crm-input">
                                 <option value="Africa/Cairo">Africa/Cairo</option>
                                 <option value="Asia/Riyadh">Asia/Riyadh</option>
                                 <option value="Asia/Dubai">Asia/Dubai</option>
                                 <option value="Europe/London">Europe/London</option>
                                 <option value="UTC">UTC</option>
                             </select>
+</x-ui.select-menu>
                         </div>
                         <div>
                             <label class="mb-1 block text-sm text-text-secondary">{{ __('onboarding.currency') }}</label>
-                            <select wire:model="currency" class="crm-input">
+                            <x-ui.select-menu>
+<select wire:model="currency" class="crm-input">
                                 <option value="EGP">EGP</option>
                                 <option value="SAR">SAR</option>
                                 <option value="AED">AED</option>
                                 <option value="USD">USD</option>
                             </select>
+</x-ui.select-menu>
                         </div>
                     </div>
                     <button type="submit" class="crm-btn-primary">{{ __('onboarding.next') }}</button>

@@ -56,11 +56,27 @@
     [aria-disabled='true'] {
         cursor: not-allowed;
     }
+
+    [x-cloak] {
+        display: none !important;
+    }
 }
 
 @layer components {
     .crm-input {
         @apply w-full rounded-lg border border-slate-700 bg-input px-4 py-3 text-text-primary placeholder:text-text-secondary outline-none transition focus:border-primary focus:ring-1 focus:ring-primary;
+    }
+
+    .crm-select > select {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
     }
 
     .crm-btn-primary {

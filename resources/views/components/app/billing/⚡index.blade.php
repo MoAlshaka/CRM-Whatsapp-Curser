@@ -106,6 +106,10 @@ new #[Layout('layouts.app')] class extends Component
         <div class="crm-card mb-4 border border-red-500/40 text-sm text-red-400">{{ $message }}</div>
     @enderror
 
+    @if (session('billing_notice'))
+        <div class="crm-card mb-4 border border-amber-500/40 text-sm text-amber-300">{{ session('billing_notice') }}</div>
+    @endif
+
     @if (session('billing_success'))
         <div class="crm-card mb-4 border border-primary/40 text-sm text-primary">{{ session('billing_success') }}</div>
     @endif
@@ -177,10 +181,12 @@ new #[Layout('layouts.app')] class extends Component
     <div class="crm-card mb-6">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h3 class="text-lg font-semibold text-text-primary">{{ __('billing.available_plans') }}</h3>
-            <select wire:model="billingCycle" class="crm-input max-w-[160px]">
+            <x-ui.select-menu>
+<select wire:model="billingCycle" class="crm-input max-w-[160px]">
                 <option value="monthly">{{ __('billing.cycle_monthly') }}</option>
                 <option value="yearly">{{ __('billing.cycle_yearly') }}</option>
             </select>
+</x-ui.select-menu>
         </div>
         <div class="grid gap-4 md:grid-cols-2">
             @foreach ($plans as $plan)
@@ -203,6 +209,10 @@ new #[Layout('layouts.app')] class extends Component
                     @if (! $isCurrent)
                         <button type="button" wire:click="upgrade({{ $plan->id }})" class="crm-btn-primary mt-4 !w-auto px-4 py-2 text-sm">
                             {{ __('billing.upgrade') }}
+                        </button>
+                    @elseif (! ($overview['access_open'] ?? false))
+                        <button type="button" wire:click="upgrade({{ $plan->id }})" class="crm-btn-primary mt-4 !w-auto px-4 py-2 text-sm">
+                            {{ __('billing.renew_subscription') }}
                         </button>
                     @else
                         <p class="mt-4 text-xs text-primary">{{ __('billing.current_plan_badge') }}</p>

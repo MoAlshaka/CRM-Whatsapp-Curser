@@ -4,6 +4,8 @@ return [
     'welcome_back' => 'Welcome back 👋',
     'email' => 'Email address',
     'password' => 'Password',
+    'show_password' => 'Show password',
+    'hide_password' => 'Hide password',
     'password_confirmation' => 'Confirm password',
     'remember_me' => 'Remember me',
     'forgot_password' => 'Forgot password?',

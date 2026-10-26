@@ -17,6 +17,19 @@ if (! function_exists('tenant_id')) {
     }
 }
 
+if (! function_exists('current_tenant_id')) {
+    function current_tenant_id(): ?int
+    {
+        if ($tenantId = tenant_id()) {
+            return $tenantId;
+        }
+
+        $user = auth('web')->user();
+
+        return $user instanceof \App\Models\User ? $user->tenant_id : null;
+    }
+}
+
 if (! function_exists('set_tenant')) {
     function set_tenant(?Tenant $tenant): void
     {

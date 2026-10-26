@@ -90,6 +90,41 @@ class SubscriptionBillingTest extends TestCase
         );
     }
 
+    public function test_expired_trial_limits_the_workspace_until_payment(): void
+    {
+        $subscription = $this->owner->tenant->subscriptions()->firstOrFail();
+        $subscription->forceFill([
+            'status' => 'trialing',
+            'trial_ends_at' => now()->subDay(),
+        ])->save();
+
+        $this->actingAs($this->owner, 'web')
+            ->get('/ar/app/dashboard')
+            ->assertRedirect(route('app.billing', ['locale' => 'ar']))
+            ->assertSessionHas('billing_notice');
+
+        $this->assertSame('past_due', $subscription->fresh()->status);
+
+        $this->actingAs($this->owner, 'web')
+            ->get('/ar/app/billing')
+            ->assertOk()
+            ->assertSee(__('billing.subscription_required', [], 'ar'), false);
+
+        $starter = Plan::query()->where('slug', 'starter')->firstOrFail();
+
+        Livewire::actingAs($this->owner, 'web')
+            ->test('app.billing.index')
+            ->set('billingCycle', 'monthly')
+            ->call('upgrade', $starter->id)
+            ->assertHasNoErrors();
+
+        $this->assertSame('active', $subscription->fresh()->status);
+
+        $this->actingAs($this->owner, 'web')
+            ->get('/ar/app/dashboard')
+            ->assertOk();
+    }
+
     public function test_payment_return_completes_pending_payment(): void
     {
         config(['billing.auto_complete' => false]);

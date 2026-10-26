@@ -14,6 +14,7 @@ use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Billing\InvoiceNumberGenerator;
+use App\Services\Billing\SubscriptionAccess;
 use App\Services\Billing\SubscriptionPricingService;
 use App\Services\LimitEnforcerService;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +28,7 @@ final class InitiatePlanUpgradeAction
         private readonly LimitEnforcerService $limits,
         private readonly PaymentProviderContract $paymentProvider,
         private readonly CompleteSubscriptionPaymentAction $completePayment,
+        private readonly SubscriptionAccess $access,
     ) {}
 
     /**
@@ -51,7 +53,7 @@ final class InitiatePlanUpgradeAction
             ]);
         }
 
-        if ($subscription->plan_id === $plan->id && $subscription->billing_cycle === $cycle->value) {
+        if ($this->access->isOpen($subscription) && $subscription->plan_id === $plan->id && $subscription->billing_cycle === $cycle->value) {
             throw ValidationException::withMessages([
                 'plan' => [__('billing.already_on_plan')],
             ]);

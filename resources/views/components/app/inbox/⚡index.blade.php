@@ -78,7 +78,7 @@ new #[Layout('layouts.app')] class extends Component
         $conversation = Conversation::query()->findOrFail($this->selectedConversationId);
         $this->authorize('assign', $conversation);
 
-        $assignee = $userId > 0 ? User::query()->findOrFail($userId) : null;
+        $assignee = $userId > 0 ? User::query()->forCurrentTenant()->findOrFail($userId) : null;
         $action->execute($conversation, $assignee);
 
         $this->dispatch('notify', type: 'success', message: __('inbox.assigned'));
@@ -140,7 +140,7 @@ new #[Layout('layouts.app')] class extends Component
             'conversations' => $conversations,
             'selected' => $selected,
             'messages' => $messages,
-            'agents' => User::query()->orderBy('name')->get(['id', 'name']),
+            'agents' => User::query()->forCurrentTenant()->orderBy('name')->get(['id', 'name']),
             'canReply' => $canReply,
             'windowExpiresAt' => $windowExpiresAt,
             'contactLeads' => $selected?->contact?->leads ?? collect(),
@@ -169,18 +169,22 @@ new #[Layout('layouts.app')] class extends Component
 
     <div class="crm-card mb-4 grid gap-3 md:grid-cols-4">
         <input wire:model.live.debounce.300ms="search" type="search" class="crm-input md:col-span-2" placeholder="{{ __('inbox.search_placeholder') }}">
-        <select wire:model.live="statusFilter" class="crm-input">
+        <x-ui.select-menu>
+<select wire:model.live="statusFilter" class="crm-input">
             <option value="">{{ __('inbox.all_statuses') }}</option>
             <option value="open">{{ __('inbox.status_open') }}</option>
             <option value="pending">{{ __('inbox.status_pending') }}</option>
             <option value="closed">{{ __('inbox.status_closed') }}</option>
         </select>
-        <select wire:model.live="assigneeFilter" class="crm-input">
+</x-ui.select-menu>
+        <x-ui.select-menu>
+<select wire:model.live="assigneeFilter" class="crm-input">
             <option value="">{{ __('inbox.all_assignees') }}</option>
             @foreach ($agents as $agent)
                 <option value="{{ $agent->id }}">{{ $agent->name }}</option>
             @endforeach
         </select>
+</x-ui.select-menu>
     </div>
 
     <div class="grid min-h-[600px] grid-cols-1 gap-4 xl:grid-cols-12">
@@ -230,7 +234,8 @@ new #[Layout('layouts.app')] class extends Component
                     </div>
                     <div class="flex items-center gap-2">
                         @can('assign', $selected)
-                            <select
+                            <x-ui.select-menu>
+<select
                                 class="crm-input !w-auto !py-1.5 text-xs"
                                 wire:change="assignConversation($event.target.value)"
                             >
@@ -239,6 +244,7 @@ new #[Layout('layouts.app')] class extends Component
                                     <option value="{{ $agent->id }}" @selected($selected->assigned_to === $agent->id)>{{ $agent->name }}</option>
                                 @endforeach
                             </select>
+</x-ui.select-menu>
                         @endcan
                         @can('close', $selected)
                             <button type="button" wire:click="closeConversation" class="rounded-lg px-3 py-1.5 text-xs text-text-secondary hover:bg-slate-800">

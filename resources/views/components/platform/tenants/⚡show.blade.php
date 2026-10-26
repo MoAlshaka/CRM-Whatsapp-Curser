@@ -1,5 +1,7 @@
 <?php
 
+use App\Actions\Platform\UpdateTenantNameAction;
+use App\Actions\Platform\UpdateTenantStatusAction;
 use App\Models\Tenant;
 use App\Services\Platform\PlatformTenantService;
 use Livewire\Attributes\Layout;
@@ -7,12 +9,42 @@ use Livewire\Component;
 
 new #[Layout('layouts.platform')] class extends Component
 {
-    /** @var array<string, mixed> */
-    public array $detail = [];
+    public int $tenantId;
 
-    public function mount(Tenant $tenant, PlatformTenantService $service): void
+    public string $formName = '';
+
+    public function mount(Tenant $tenant): void
     {
-        $this->detail = $service->detail($tenant);
+        $this->tenantId = $tenant->id;
+        $this->formName = $tenant->name;
+    }
+
+    public function saveName(UpdateTenantNameAction $action): void
+    {
+        $validated = $this->validate([
+            'formName' => ['required', 'string', 'max:255'],
+        ]);
+
+        $tenant = Tenant::query()->findOrFail($this->tenantId);
+        $updated = $action->execute($tenant, $validated['formName']);
+        $this->formName = $updated->name;
+        $this->dispatch('notify', type: 'success', message: __('tenants.name_updated'));
+    }
+
+    public function updateStatus(string $status, UpdateTenantStatusAction $action): void
+    {
+        $tenant = Tenant::query()->findOrFail($this->tenantId);
+        $action->execute($tenant, $status);
+        $this->dispatch('notify', type: 'success', message: __('tenants.status_updated'));
+    }
+
+    public function with(PlatformTenantService $service): array
+    {
+        $tenant = Tenant::query()->findOrFail($this->tenantId);
+
+        return [
+            'detail' => $service->detail($tenant),
+        ];
     }
 };
 ?>
@@ -27,6 +59,27 @@ new #[Layout('layouts.platform')] class extends Component
     </div>
 
     @php $tenant = $detail['tenant']; @endphp
+
+    <div class="crm-card mb-6">
+        <h3 class="mb-4 text-lg font-semibold text-text-primary">{{ __('tenants.edit_name') }}</h3>
+        <form wire:submit="saveName" class="flex flex-wrap items-end gap-3">
+            <div class="min-w-[16rem] flex-1">
+                <label class="mb-1 block text-sm text-text-secondary">{{ __('tenants.name') }}</label>
+                <input wire:model="formName" type="text" class="crm-input">
+                @error('formName') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
+            </div>
+            <button type="submit" class="crm-btn-primary !w-auto px-5 py-3">{{ __('tenants.save') }}</button>
+            @if ($tenant->status === 'active')
+                <button type="button" wire:click="updateStatus('suspended')" class="inline-flex rounded-md p-2 text-red-400 hover:text-red-300" title="{{ __('tenants.suspend') }}" aria-label="{{ __('tenants.suspend') }}">
+                    <x-ui.action-icon name="suspend" />
+                </button>
+            @else
+                <button type="button" wire:click="updateStatus('active')" class="inline-flex rounded-md p-2 text-primary hover:text-primary-hover" title="{{ __('tenants.activate') }}" aria-label="{{ __('tenants.activate') }}">
+                    <x-ui.action-icon name="activate" />
+                </button>
+            @endif
+        </form>
+    </div>
 
     <div class="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <x-ui.kpi-card :label="__('tenants.status')" :value="$tenant->status === 'active' ? __('tenants.status_active') : __('tenants.status_suspended')" />

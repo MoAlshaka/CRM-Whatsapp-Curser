@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Models\Contact;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\DemoContactSeeder;
 use Database\Seeders\DemoProductSeeder;
@@ -88,5 +89,77 @@ class OrderTest extends TestCase
 
         $product->refresh();
         $this->assertSame($initialStock - 2, $product->stock_quantity);
+    }
+
+    public function test_order_show_page_shows_later_statuses_and_advances_one_step(): void
+    {
+        $contact = Contact::query()->firstOrFail();
+        $product = Product::query()->firstOrFail();
+
+        Livewire::actingAs($this->owner, 'web')
+            ->test('app.orders.index')
+            ->set('formContactId', (string) $contact->id)
+            ->set('formProductId', (string) $product->id)
+            ->set('formQuantity', '1')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $order = Order::query()->latest('id')->firstOrFail();
+        $order->update(['status' => OrderStatus::Processing]);
+
+        $this->actingAs($this->owner, 'web')
+            ->get('/ar/app/orders/'.$order->id)
+            ->assertOk()
+            ->assertSee($order->number, false)
+            ->assertSee(__('orders.status_out_for_delivery', [], 'ar'), false)
+            ->assertSee(__('orders.status_delivered', [], 'ar'), false)
+            ->assertSee(__('orders.move_to', ['status' => __('orders.status_ready', [], 'ar')], 'ar'), false);
+
+        Livewire::actingAs($this->owner, 'web')
+            ->test('app.orders.show', ['order' => $order->fresh()])
+            ->call('changeStatus', OrderStatus::OutForDelivery->value);
+
+        $this->assertSame(OrderStatus::Processing, $order->fresh()->status);
+
+        Livewire::actingAs($this->owner, 'web')
+            ->test('app.orders.show', ['order' => $order->fresh()])
+            ->call('changeStatus', OrderStatus::Ready->value);
+
+        $this->assertSame(OrderStatus::Ready, $order->fresh()->status);
+    }
+
+    public function test_order_show_page_hides_other_tenant_orders(): void
+    {
+        $otherTenant = Tenant::query()->create([
+            'name' => 'Other Co',
+            'slug' => 'other-co',
+            'status' => 'active',
+            'onboarding_completed_at' => now(),
+        ]);
+
+        $contact = Contact::withoutGlobalScopes()->create([
+            'tenant_id' => $otherTenant->id,
+            'name' => 'Foreign Customer',
+            'phone' => '01000000001',
+            'normalized_phone' => '+201000000001',
+            'status' => 'active',
+        ]);
+
+        $order = Order::withoutGlobalScopes()->create([
+            'tenant_id' => $otherTenant->id,
+            'contact_id' => $contact->id,
+            'number' => 'ORD-OTHER',
+            'status' => OrderStatus::Processing,
+            'currency' => 'EGP',
+            'subtotal' => 10,
+            'discount_total' => 0,
+            'shipping_total' => 0,
+            'tax_total' => 0,
+            'grand_total' => 10,
+        ]);
+
+        $this->actingAs($this->owner, 'web')
+            ->get('/ar/app/orders/'.$order->id)
+            ->assertNotFound();
     }
 }

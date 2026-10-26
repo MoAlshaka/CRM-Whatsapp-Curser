@@ -4,6 +4,8 @@ return [
     'welcome_back' => 'أهلاً بعودتك 👋',
     'email' => 'البريد الإلكتروني',
     'password' => 'كلمة المرور',
+    'show_password' => 'إظهار كلمة المرور',
+    'hide_password' => 'إخفاء كلمة المرور',
     'password_confirmation' => 'تأكيد كلمة المرور',
     'remember_me' => 'تذكرني',
     'forgot_password' => 'نسيت كلمة المرور؟',

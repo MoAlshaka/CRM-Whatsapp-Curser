@@ -161,11 +161,13 @@ new #[Layout('layouts.app')] class extends Component
 
     <div class="crm-card mb-6 grid gap-4 md:grid-cols-3">
         <input wire:model.live.debounce.300ms="search" type="search" class="crm-input md:col-span-2" placeholder="{{ __('products.search_placeholder') }}">
-        <select wire:model.live="status" class="crm-input">
+        <x-ui.select-menu>
+<select wire:model.live="status" class="crm-input">
             <option value="">{{ __('products.all_statuses') }}</option>
             <option value="active">{{ __('products.status_active') }}</option>
             <option value="inactive">{{ __('products.status_inactive') }}</option>
         </select>
+</x-ui.select-menu>
     </div>
 
     <div class="crm-card overflow-x-auto">
@@ -189,12 +191,18 @@ new #[Layout('layouts.app')] class extends Component
                         <td class="px-4 py-3">{{ $product->stock_enabled ? $product->stock_quantity : '—' }}</td>
                         <td class="px-4 py-3">{{ __("products.status_{$product->status->value}") }}</td>
                         <td class="px-4 py-3 text-end">
-                            @can('update', $product)
-                                <button type="button" wire:click="openEditForm({{ $product->id }})" class="text-primary">{{ __('products.edit') }}</button>
-                            @endcan
-                            @can('delete', $product)
-                                <button type="button" wire:click="deleteProduct({{ $product->id }})" wire:confirm="{{ __('products.confirm_delete') }}" class="ms-2 text-red-400">{{ __('products.delete') }}</button>
-                            @endcan
+                            <div class="flex justify-end gap-1">
+                                @can('update', $product)
+                                    <button type="button" wire:click="openEditForm({{ $product->id }})" class="inline-flex rounded-md p-1.5 text-primary hover:text-primary-hover" title="{{ __('products.edit') }}" aria-label="{{ __('products.edit') }}">
+                                        <x-ui.action-icon name="edit" />
+                                    </button>
+                                @endcan
+                                @can('delete', $product)
+                                    <button type="button" wire:click="deleteProduct({{ $product->id }})" wire:confirm="{{ __('products.confirm_delete') }}" class="inline-flex rounded-md p-1.5 text-red-400 hover:text-red-300" title="{{ __('products.delete') }}" aria-label="{{ __('products.delete') }}">
+                                        <x-ui.action-icon name="delete" />
+                                    </button>
+                                @endcan
+                            </div>
                         </td>
                     </tr>
                 @empty
@@ -221,10 +229,12 @@ new #[Layout('layouts.app')] class extends Component
                         </div>
                         <div>
                             <label class="mb-1 block text-sm text-text-secondary">{{ __('products.status') }}</label>
-                            <select wire:model="formStatus" class="crm-input">
+                            <x-ui.select-menu>
+<select wire:model="formStatus" class="crm-input">
                                 <option value="active">{{ __('products.status_active') }}</option>
                                 <option value="inactive">{{ __('products.status_inactive') }}</option>
                             </select>
+</x-ui.select-menu>
                         </div>
                     </div>
                     <div class="grid gap-4 md:grid-cols-2">

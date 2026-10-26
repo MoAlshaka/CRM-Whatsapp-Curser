@@ -53,8 +53,8 @@ new class extends Component
         @endif
     </button>
 
-    <div x-show="open" @click.outside="open = false" x-transition
-         class="absolute end-0 top-full mt-2 w-80 rounded-xl border border-slate-700/50 bg-surface shadow-xl z-50">
+    <div x-show="open" x-cloak @click.outside="open = false"
+         class="absolute end-0 top-full z-50 mt-2 w-80 rounded-xl border border-slate-700/50 bg-card shadow-xl">
         <div class="flex items-center justify-between border-b border-slate-700/50 px-4 py-3">
             <h3 class="text-sm font-semibold text-text-primary">{{ __('notifications.title') }}</h3>
             @if ($unreadCount > 0)

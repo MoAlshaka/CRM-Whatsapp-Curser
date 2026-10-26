@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Invoice;
+use App\Models\Plan;
 use App\Models\PlatformUser;
 use App\Models\User;
 use Database\Seeders\DemoTenantSeeder;
@@ -58,5 +59,43 @@ class PlatformBillingTest extends TestCase
             ->assertOk()
             ->assertSee(__('billing.invoices_title', [], 'ar'), false)
             ->assertSee($invoice->number, false);
+    }
+
+    public function test_platform_admin_can_renew_subscription_with_cash(): void
+    {
+        $subscription = $this->owner->tenant->subscriptions()->firstOrFail();
+        $subscription->forceFill([
+            'status' => 'trialing',
+            'trial_ends_at' => now()->subDay(),
+        ])->save();
+
+        $growth = Plan::query()->where('slug', 'growth')->firstOrFail();
+
+        Livewire::actingAs($this->admin, 'platform')
+            ->test('platform.subscriptions.index')
+            ->call('openRenew', $subscription->id)
+            ->set('renewPlanId', (string) $growth->id)
+            ->set('renewCycle', 'yearly')
+            ->call('renew')
+            ->assertHasNoErrors();
+
+        $fresh = $subscription->fresh();
+
+        $this->assertSame('active', $fresh->status);
+        $this->assertSame($growth->id, $fresh->plan_id);
+        $this->assertSame('yearly', $fresh->billing_cycle);
+
+        $this->assertDatabaseHas('payments', [
+            'tenant_id' => $this->owner->tenant_id,
+            'method' => 'manual',
+            'status' => 'succeeded',
+            'provider' => 'manual',
+        ]);
+
+        auth('platform')->logout();
+
+        $this->actingAs($this->owner, 'web')
+            ->get('/ar/app/dashboard')
+            ->assertOk();
     }
 }

@@ -80,13 +80,17 @@ new #[Layout('layouts.app')] class extends Component
                             @if (\App\Support\TenantRoles::isOwnerRole($role))
                                 <span class="text-text-muted">{{ __('roles.owner_has_all') }}</span>
                             @else
-                                <div class="flex gap-3">
+                                <div class="flex gap-1">
                                     @canany(['roles.update', 'users.manage'])
-                                        <a href="{{ route('app.roles.edit', ['locale' => app()->getLocale(), 'role' => $role->id]) }}" class="text-primary hover:underline">{{ __('roles.edit') }}</a>
+                                        <a href="{{ route('app.roles.edit', ['locale' => app()->getLocale(), 'role' => $role->id]) }}" class="inline-flex rounded-md p-1.5 text-primary hover:text-primary-hover" title="{{ __('roles.edit') }}" aria-label="{{ __('roles.edit') }}">
+                                            <x-ui.action-icon name="edit" />
+                                        </a>
                                     @endcanany
                                     @if (\App\Support\TenantRoles::canDelete($role))
                                         @canany(['roles.delete', 'users.manage'])
-                                            <button type="button" wire:click="deleteRole({{ $role->id }})" wire:confirm="{{ __('roles.confirm_delete') }}" class="text-red-400 hover:underline">{{ __('roles.delete') }}</button>
+                                            <button type="button" wire:click="deleteRole({{ $role->id }})" wire:confirm="{{ __('roles.confirm_delete') }}" class="inline-flex rounded-md p-1.5 text-red-400 hover:text-red-300" title="{{ __('roles.delete') }}" aria-label="{{ __('roles.delete') }}">
+                                                <x-ui.action-icon name="delete" />
+                                            </button>
                                         @endcanany
                                     @endif
                                 </div>

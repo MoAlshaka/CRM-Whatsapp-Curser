@@ -79,9 +79,9 @@ new #[Layout('layouts.app')] class extends Component
             'formEmail' => ['nullable', 'email', 'max:255'],
             'formCompany' => ['nullable', 'string', 'max:255'],
             'formStatus' => ['required', Rule::in(['active', 'inactive', 'blocked'])],
-            'formOwnerId' => ['required', 'integer', Rule::exists('users', 'id')->where('tenant_id', tenant_id())],
+            'formOwnerId' => ['required', 'integer', Rule::exists('users', 'id')->where('tenant_id', current_tenant_id())],
             'formTagIds' => ['array'],
-            'formTagIds.*' => ['integer', Rule::exists('tags', 'id')->where('tenant_id', tenant_id())],
+            'formTagIds.*' => ['integer', Rule::exists('tags', 'id')->where('tenant_id', current_tenant_id())],
         ]);
 
         $payload = [
@@ -185,7 +185,7 @@ new #[Layout('layouts.app')] class extends Component
 
         return [
             'contacts' => $query->paginate(10),
-            'owners' => User::query()->orderBy('name')->get(['id', 'name']),
+            'owners' => User::query()->forCurrentTenant()->orderBy('name')->get(['id', 'name']),
             'tags' => Tag::query()->orderBy('name')->get(['id', 'name', 'color']),
         ];
     }
@@ -210,26 +210,32 @@ new #[Layout('layouts.app')] class extends Component
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
             <input wire:model.live.debounce.300ms="search" type="search" class="crm-input xl:col-span-2" placeholder="{{ __('contacts.search_placeholder') }}">
 
-            <select wire:model.live="status" class="crm-input">
+            <x-ui.select-menu>
+<select wire:model.live="status" class="crm-input">
                 <option value="">{{ __('contacts.all_statuses') }}</option>
                 <option value="active">{{ __('contacts.status_active') }}</option>
                 <option value="inactive">{{ __('contacts.status_inactive') }}</option>
                 <option value="blocked">{{ __('contacts.status_blocked') }}</option>
             </select>
+</x-ui.select-menu>
 
-            <select wire:model.live="ownerId" class="crm-input">
+            <x-ui.select-menu>
+<select wire:model.live="ownerId" class="crm-input">
                 <option value="">{{ __('contacts.all_owners') }}</option>
                 @foreach ($owners as $owner)
                     <option value="{{ $owner->id }}">{{ $owner->name }}</option>
                 @endforeach
             </select>
+</x-ui.select-menu>
 
-            <select wire:model.live="tagId" class="crm-input">
+            <x-ui.select-menu>
+<select wire:model.live="tagId" class="crm-input">
                 <option value="">{{ __('contacts.all_tags') }}</option>
                 @foreach ($tags as $tag)
                     <option value="{{ $tag->id }}">{{ $tag->name }}</option>
                 @endforeach
             </select>
+</x-ui.select-menu>
         </div>
 
         @if ($search || $status || $ownerId || $tagId)
@@ -275,15 +281,19 @@ new #[Layout('layouts.app')] class extends Component
                             </div>
                         </td>
                         <td class="px-4 py-3 text-end">
-                            <div class="flex justify-end gap-2">
-                                <a href="{{ route('contacts.show', $contact) }}" class="text-text-secondary hover:text-text-primary transition" title="{{ __('app.view_contact') }}">
-                                    <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>
+                            <div class="flex justify-end gap-1">
+                                <a href="{{ route('contacts.show', $contact) }}" class="inline-flex rounded-md p-1.5 text-text-secondary hover:text-text-primary" title="{{ __('app.view_contact') }}" aria-label="{{ __('app.view_contact') }}">
+                                    <x-ui.action-icon name="view" />
                                 </a>
                                 @can('update', $contact)
-                                    <button type="button" wire:click="openEditForm({{ $contact->id }})" class="text-primary hover:text-primary-hover">{{ __('contacts.edit') }}</button>
+                                    <button type="button" wire:click="openEditForm({{ $contact->id }})" class="inline-flex rounded-md p-1.5 text-primary hover:text-primary-hover" title="{{ __('contacts.edit') }}" aria-label="{{ __('contacts.edit') }}">
+                                        <x-ui.action-icon name="edit" />
+                                    </button>
                                 @endcan
                                 @can('delete', $contact)
-                                    <button type="button" wire:click="deleteContact({{ $contact->id }})" wire:confirm="{{ __('contacts.confirm_delete') }}" class="text-red-400 hover:text-red-300">{{ __('contacts.delete') }}</button>
+                                    <button type="button" wire:click="deleteContact({{ $contact->id }})" wire:confirm="{{ __('contacts.confirm_delete') }}" class="inline-flex rounded-md p-1.5 text-red-400 hover:text-red-300" title="{{ __('contacts.delete') }}" aria-label="{{ __('contacts.delete') }}">
+                                        <x-ui.action-icon name="delete" />
+                                    </button>
                                 @endcan
                             </div>
                         </td>
@@ -328,20 +338,25 @@ new #[Layout('layouts.app')] class extends Component
                     <div class="grid gap-4 md:grid-cols-2">
                         <div>
                             <label class="mb-1 block text-sm text-text-secondary">{{ __('contacts.status') }}</label>
-                            <select wire:model="formStatus" class="crm-input">
+                            <x-ui.select-menu>
+<select wire:model="formStatus" class="crm-input">
                                 <option value="active">{{ __('contacts.status_active') }}</option>
                                 <option value="inactive">{{ __('contacts.status_inactive') }}</option>
                                 <option value="blocked">{{ __('contacts.status_blocked') }}</option>
                             </select>
+</x-ui.select-menu>
                         </div>
 
                         <div>
                             <label class="mb-1 block text-sm text-text-secondary">{{ __('contacts.owner') }}</label>
-                            <select wire:model="formOwnerId" class="crm-input">
+                            <x-ui.select-menu>
+<select wire:model="formOwnerId" class="crm-input">
                                 @foreach ($owners as $owner)
                                     <option value="{{ $owner->id }}">{{ $owner->name }}</option>
                                 @endforeach
                             </select>
+</x-ui.select-menu>
+                            @error('formOwnerId') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
                         </div>
                     </div>
 

@@ -21,4 +21,7 @@ return [
     'detail_title' => 'Tenant details',
     'usage' => 'Usage',
     'back' => 'Back',
+    'edit_name' => 'Edit name',
+    'save' => 'Save',
+    'name_updated' => 'Company name updated',
 ];

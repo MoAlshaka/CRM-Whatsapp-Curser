@@ -50,11 +50,13 @@ new #[Layout('layouts.platform')] class extends Component
 
     <div class="mb-4 flex flex-wrap gap-3">
         <input wire:model.live.debounce.300ms="search" type="search" class="crm-input max-w-xs" placeholder="{{ __('tenants.search_placeholder') }}">
-        <select wire:model.live="statusFilter" class="crm-input max-w-[180px]">
+        <x-ui.select-menu>
+<select wire:model.live="statusFilter" class="crm-input max-w-[180px]">
             <option value="">{{ __('tenants.all_statuses') }}</option>
             <option value="active">{{ __('tenants.status_active') }}</option>
             <option value="suspended">{{ __('tenants.status_suspended') }}</option>
         </select>
+</x-ui.select-menu>
     </div>
 
     <div class="crm-card overflow-x-auto">
@@ -90,11 +92,18 @@ new #[Layout('layouts.platform')] class extends Component
                         </td>
                         <td class="px-4 py-3 text-text-secondary">{{ $tenant->created_at?->format('Y-m-d') }}</td>
                         <td class="px-4 py-3">
-                            <div class="flex flex-wrap gap-2">
+                            <div class="flex flex-wrap gap-1">
+                                <a href="{{ route('platform.tenants.show', ['locale' => app()->getLocale(), 'tenant' => $tenant->id]) }}" class="inline-flex rounded-md p-1.5 text-text-secondary hover:text-text-primary" title="{{ __('tenants.view') }}" aria-label="{{ __('tenants.view') }}">
+                                    <x-ui.action-icon name="view" />
+                                </a>
                                 @if ($tenant->status === 'active')
-                                    <button type="button" wire:click="updateStatus({{ $tenant->id }}, 'suspended')" class="text-xs text-red-400 hover:underline">{{ __('tenants.suspend') }}</button>
+                                    <button type="button" wire:click="updateStatus({{ $tenant->id }}, 'suspended')" class="inline-flex rounded-md p-1.5 text-red-400 hover:text-red-300" title="{{ __('tenants.suspend') }}" aria-label="{{ __('tenants.suspend') }}">
+                                        <x-ui.action-icon name="suspend" />
+                                    </button>
                                 @else
-                                    <button type="button" wire:click="updateStatus({{ $tenant->id }}, 'active')" class="text-xs text-primary hover:underline">{{ __('tenants.activate') }}</button>
+                                    <button type="button" wire:click="updateStatus({{ $tenant->id }}, 'active')" class="inline-flex rounded-md p-1.5 text-primary hover:text-primary-hover" title="{{ __('tenants.activate') }}" aria-label="{{ __('tenants.activate') }}">
+                                        <x-ui.action-icon name="activate" />
+                                    </button>
                                 @endif
                             </div>
                         </td>

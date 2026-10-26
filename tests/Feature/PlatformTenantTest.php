@@ -71,6 +71,21 @@ class PlatformTenantTest extends TestCase
             ->get("/ar/platform/tenants/{$this->tenant->id}")
             ->assertOk()
             ->assertSee('Demo Company', false)
-            ->assertSee(__('tenants.usage', [], 'ar'), false);
+            ->assertSee(__('tenants.usage', [], 'ar'), false)
+            ->assertSee(__('tenants.edit_name', [], 'ar'), false);
+    }
+
+    public function test_platform_admin_can_rename_tenant_without_changing_slug(): void
+    {
+        Livewire::actingAs($this->admin, 'platform')
+            ->test('platform.tenants.show', ['tenant' => $this->tenant])
+            ->set('formName', 'شركة التجربة')
+            ->call('saveName')
+            ->assertHasNoErrors();
+
+        $fresh = $this->tenant->fresh();
+
+        $this->assertSame('شركة التجربة', $fresh->name);
+        $this->assertSame('demo-company', $fresh->slug);
     }
 }

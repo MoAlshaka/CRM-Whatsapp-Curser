@@ -107,8 +107,8 @@ new #[Layout('layouts.platform')] class extends Component
                             </span>
                         </td>
                         <td class="px-4 py-3">
-                            <button type="button" wire:click="toggleActive({{ $user->id }})" class="text-primary hover:underline">
-                                {{ $user->is_active ? __('platform.deactivate') : __('platform.activate') }}
+                            <button type="button" wire:click="toggleActive({{ $user->id }})" @class(['inline-flex rounded-md p-1.5', 'text-red-400 hover:text-red-300' => $user->is_active, 'text-primary hover:text-primary-hover' => ! $user->is_active]) title="{{ $user->is_active ? __('platform.deactivate') : __('platform.activate') }}" aria-label="{{ $user->is_active ? __('platform.deactivate') : __('platform.activate') }}">
+                                <x-ui.action-icon :name="$user->is_active ? 'suspend' : 'activate'" />
                             </button>
                         </td>
                     </tr>

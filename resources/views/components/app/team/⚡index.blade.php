@@ -150,7 +150,7 @@ new #[Layout('layouts.app')] class extends Component
     public function with(): array
     {
         return [
-            'members' => User::query()->with('roles')->orderBy('name')->get(),
+            'members' => User::query()->forCurrentTenant()->with('roles')->orderBy('name')->get(),
             'roles' => TenantRoles::assignableForTenant((int) auth()->user()->tenant_id),
         ];
     }
@@ -196,12 +196,16 @@ new #[Layout('layouts.app')] class extends Component
                             @endif
                         </td>
                         <td class="px-4 py-3">
-                            <div class="flex gap-3">
+                            <div class="flex gap-1">
                                 @if (auth()->id() === $member->id)
-                                    <button type="button" wire:click="openEditSelf" class="text-primary hover:underline">{{ __('team.edit') }}</button>
+                                    <button type="button" wire:click="openEditSelf" class="inline-flex rounded-md p-1.5 text-primary hover:text-primary-hover" title="{{ __('team.edit') }}" aria-label="{{ __('team.edit') }}">
+                                        <x-ui.action-icon name="edit" />
+                                    </button>
                                 @endif
                                 @if (! $member->is_tenant_owner && (auth()->user()?->is_tenant_owner || auth()->user()?->can('users.manage')))
-                                    <button type="button" wire:click="deleteMember({{ $member->id }})" wire:confirm="{{ __('team.confirm_delete') }}" class="text-red-400 hover:underline">{{ __('team.delete') }}</button>
+                                    <button type="button" wire:click="deleteMember({{ $member->id }})" wire:confirm="{{ __('team.confirm_delete') }}" class="inline-flex rounded-md p-1.5 text-red-400 hover:text-red-300" title="{{ __('team.delete') }}" aria-label="{{ __('team.delete') }}">
+                                        <x-ui.action-icon name="delete" />
+                                    </button>
                                 @endif
                             </div>
                         </td>
@@ -237,11 +241,13 @@ new #[Layout('layouts.app')] class extends Component
                     </div>
                     <div>
                         <label class="mb-1 block text-sm text-text-secondary">{{ __('team.role') }}</label>
-                        <select wire:model="formRole" class="crm-input">
+                        <x-ui.select-menu>
+<select wire:model="formRole" class="crm-input">
                             @foreach ($roles as $role)
                                 <option value="{{ $role->name }}">{{ \App\Support\TenantRoles::label($role) }}</option>
                             @endforeach
                         </select>
+</x-ui.select-menu>
                     </div>
                     @endif
                     <div class="flex justify-end gap-3">

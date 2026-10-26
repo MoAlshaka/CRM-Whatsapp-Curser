@@ -43,11 +43,13 @@ new #[Layout('layouts.platform')] class extends Component
 <div class="space-y-4">
     <div class="flex items-center justify-between gap-3">
         <h2 class="text-lg font-semibold text-text-primary">{{ __('support.platform_title') }}</h2>
-        <select wire:model.live="status" class="crm-input !w-auto">
+        <x-ui.select-menu>
+<select wire:model.live="status" class="crm-input !w-auto">
             <option value="open">{{ __('support.status_open') }}</option>
             <option value="resolved">{{ __('support.status_resolved') }}</option>
             <option value="all">{{ __('support.status_all') }}</option>
         </select>
+</x-ui.select-menu>
     </div>
 
     <div class="crm-card overflow-x-auto p-0">
@@ -73,8 +75,8 @@ new #[Layout('layouts.platform')] class extends Component
                         <td class="px-4 py-3 text-text-secondary">{{ $ticket->created_at?->diffForHumans() }}</td>
                         <td class="px-4 py-3 text-end">
                             @if ($ticket->isOpen())
-                                <button type="button" wire:click="resolve({{ $ticket->id }})" class="text-xs text-primary hover:underline">
-                                    {{ __('support.resolve') }}
+                                <button type="button" wire:click="resolve({{ $ticket->id }})" class="inline-flex rounded-md p-1.5 text-primary hover:text-primary-hover" title="{{ __('support.resolve') }}" aria-label="{{ __('support.resolve') }}">
+                                    <x-ui.action-icon name="resolve" />
                                 </button>
                             @endif
                         </td>

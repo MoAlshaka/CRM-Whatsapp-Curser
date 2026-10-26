@@ -53,6 +53,7 @@ final class BillingOverviewService
             'status_label' => $this->statusLabel($subscription),
             'trial_days_left' => $this->trialDaysLeft($subscription),
             'period_end' => $subscription?->current_period_end?->format('Y-m-d'),
+            'access_open' => $subscription ? app(SubscriptionAccess::class)->isOpen($subscription) : false,
             'usage' => $usage,
             'currency' => $this->settings->currency($tenant),
         ];

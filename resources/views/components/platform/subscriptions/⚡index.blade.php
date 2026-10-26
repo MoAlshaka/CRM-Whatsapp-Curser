@@ -1,6 +1,9 @@
 <?php
 
+use App\Actions\Platform\RenewSubscriptionManuallyAction;
+use App\Enums\BillingCycle;
 use App\Models\Plan;
+use App\Models\Subscription;
 use App\Services\Platform\PlatformSubscriptionService;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -14,6 +17,12 @@ new #[Layout('layouts.platform')] class extends Component
 
     public string $statusFilter = '';
 
+    public ?int $renewingId = null;
+
+    public string $renewPlanId = '';
+
+    public string $renewCycle = 'monthly';
+
     public function updatingSearch(): void
     {
         $this->resetPage();
@@ -22,6 +31,35 @@ new #[Layout('layouts.platform')] class extends Component
     public function updatingStatusFilter(): void
     {
         $this->resetPage();
+    }
+
+    public function openRenew(int $subscriptionId): void
+    {
+        $subscription = Subscription::query()->findOrFail($subscriptionId);
+        $this->renewingId = $subscription->id;
+        $this->renewPlanId = (string) $subscription->plan_id;
+        $this->renewCycle = $subscription->billing_cycle ?: 'monthly';
+    }
+
+    public function renew(RenewSubscriptionManuallyAction $action): void
+    {
+        $validated = $this->validate([
+            'renewPlanId' => ['required', 'integer', 'exists:plans,id'],
+            'renewCycle' => ['required', 'in:monthly,yearly'],
+        ]);
+
+        $subscription = Subscription::query()->with('tenant')->findOrFail($this->renewingId);
+        $plan = Plan::query()->where('is_active', true)->findOrFail($validated['renewPlanId']);
+
+        $action->execute($subscription->tenant, $plan, BillingCycle::from($validated['renewCycle']));
+
+        $this->renewingId = null;
+        $this->dispatch('notify', type: 'success', message: __('billing.renewed_manually'));
+    }
+
+    public function cancelRenew(): void
+    {
+        $this->renewingId = null;
     }
 
     public function with(PlatformSubscriptionService $service): array
@@ -45,7 +83,8 @@ new #[Layout('layouts.platform')] class extends Component
 
     <div class="mb-4 flex flex-wrap gap-3">
         <input wire:model.live.debounce.300ms="search" type="search" class="crm-input max-w-xs" placeholder="{{ __('billing.search_tenant') }}">
-        <select wire:model.live="statusFilter" class="crm-input max-w-[180px]">
+        <x-ui.select-menu>
+<select wire:model.live="statusFilter" class="crm-input max-w-[180px]">
             <option value="">{{ __('billing.all_statuses') }}</option>
             <option value="trialing">{{ __('billing.status_trialing') }}</option>
             <option value="active">{{ __('billing.status_active') }}</option>
@@ -53,6 +92,7 @@ new #[Layout('layouts.platform')] class extends Component
             <option value="cancelled">{{ __('billing.status_cancelled') }}</option>
             <option value="paused">{{ __('billing.status_paused') }}</option>
         </select>
+</x-ui.select-menu>
     </div>
 
     <div class="crm-card overflow-x-auto">
@@ -64,6 +104,7 @@ new #[Layout('layouts.platform')] class extends Component
                     <th class="px-4 py-3 text-start">{{ __('billing.cycle') }}</th>
                     <th class="px-4 py-3 text-start">{{ __('billing.status') }}</th>
                     <th class="px-4 py-3 text-start">{{ __('billing.period_ends_label') }}</th>
+                    <th class="px-4 py-3 text-start">{{ __('tenants.actions') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -77,13 +118,49 @@ new #[Layout('layouts.platform')] class extends Component
                         <td class="px-4 py-3">{{ __('billing.cycle_'.$subscription->billing_cycle) }}</td>
                         <td class="px-4 py-3">{{ __('billing.status_'.$subscription->status) }}</td>
                         <td class="px-4 py-3 text-text-secondary">{{ $subscription->current_period_end?->format('Y-m-d') ?? '—' }}</td>
+                        <td class="px-4 py-3">
+                            <button type="button" wire:click="openRenew({{ $subscription->id }})" class="text-sm text-primary hover:underline">
+                                {{ __('billing.renew_cash') }}
+                            </button>
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="px-4 py-6 text-center text-text-secondary">{{ __('billing.no_subscriptions') }}</td></tr>
+                    <tr><td colspan="6" class="px-4 py-6 text-center text-text-secondary">{{ __('billing.no_subscriptions') }}</td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 
     <div class="mt-4">{{ $subscriptions->links() }}</div>
+
+    @if ($renewingId)
+        <x-ui.modal :title="__('billing.renew_for_tenant')" on-close="cancelRenew">
+            <form wire:submit="renew" class="space-y-4">
+                <div>
+                    <label class="mb-1 block text-sm text-text-secondary">{{ __('billing.plan') }}</label>
+                    <x-ui.select-menu>
+                        <select wire:model="renewPlanId" class="crm-input">
+                            @foreach ($plans->where('is_active', true) as $plan)
+                                <option value="{{ $plan->id }}">{{ $plan->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-ui.select-menu>
+                    @error('renewPlanId') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm text-text-secondary">{{ __('billing.cycle') }}</label>
+                    <x-ui.select-menu>
+                        <select wire:model="renewCycle" class="crm-input">
+                            <option value="monthly">{{ __('billing.cycle_monthly') }}</option>
+                            <option value="yearly">{{ __('billing.cycle_yearly') }}</option>
+                        </select>
+                    </x-ui.select-menu>
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button type="button" wire:click="cancelRenew" class="crm-btn-secondary">{{ __('orders.close') }}</button>
+                    <button type="submit" class="crm-btn-primary !w-auto px-5">{{ __('billing.renew_cash') }}</button>
+                </div>
+            </form>
+        </x-ui.modal>
+    @endif
 </div>

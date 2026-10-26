@@ -18,4 +18,19 @@ enum OrderStatus: string
     {
         return in_array($this, [self::Delivered, self::Cancelled, self::Returned], true);
     }
+
+    /**
+     * @return array<int, self>
+     */
+    public static function fulfillmentFlow(): array
+    {
+        return [
+            self::Pending,
+            self::Confirmed,
+            self::Processing,
+            self::Ready,
+            self::OutForDelivery,
+            self::Delivered,
+        ];
+    }
 }
