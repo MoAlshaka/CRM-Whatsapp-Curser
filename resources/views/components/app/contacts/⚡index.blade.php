@@ -2,6 +2,8 @@
 
 use App\Actions\Contacts\CreateContactAction;
 use App\Actions\Contacts\DeleteContactAction;
+use App\Actions\Contacts\ExportContactsAction;
+use App\Actions\Contacts\ImportContactsAction;
 use App\Actions\Contacts\UpdateContactAction;
 use App\Livewire\Concerns\WithTableFilters;
 use App\Models\Contact;
@@ -13,12 +15,19 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 new #[Layout('layouts.app')] class extends Component
 {
-    use AuthorizesRequests, WithTableFilters;
+    use AuthorizesRequests, WithFileUploads, WithTableFilters;
 
     public bool $showForm = false;
+
+    public bool $showImportModal = false;
+
+    public $importFile = null;
+
+    public ?array $importSummary = null;
 
     public ?int $editingId = null;
 
@@ -136,6 +145,63 @@ new #[Layout('layouts.app')] class extends Component
         $this->resetForm();
     }
 
+    public function export(ExportContactsAction $action)
+    {
+        $this->authorize('viewAny', Contact::class);
+
+        $filters = [
+            'search' => $this->search,
+            'status' => $this->status,
+            'owner_id' => $this->ownerId,
+            'tag_id' => $this->tagId,
+        ];
+
+        return $action->execute(auth()->user()->tenant, $filters);
+    }
+
+    public function downloadSample(ExportContactsAction $action)
+    {
+        return $action->downloadSample();
+    }
+
+    public function openImportModal(): void
+    {
+        $this->authorize('create', Contact::class);
+        $this->importFile = null;
+        $this->importSummary = null;
+        $this->resetValidation('importFile');
+        $this->showImportModal = true;
+    }
+
+    public function closeImportModal(): void
+    {
+        $this->showImportModal = false;
+        $this->importFile = null;
+        $this->importSummary = null;
+    }
+
+    public function importContacts(ImportContactsAction $action): void
+    {
+        $this->authorize('create', Contact::class);
+
+        $this->validate([
+            'importFile' => ['required', 'file', 'mimes:xlsx,csv,txt', 'max:5120'],
+        ]);
+
+        $result = $action->execute(
+            auth()->user()->tenant,
+            auth()->user(),
+            $this->importFile->getRealPath()
+        );
+
+        $this->importSummary = $result;
+        $this->importFile = null;
+
+        if ($result['imported'] > 0) {
+            $this->dispatch('notify', type: 'success', message: __('contacts.imported_count', ['count' => $result['imported']]));
+        }
+    }
+
     private function resetForm(): void
     {
         $this->editingId = null;
@@ -199,11 +265,37 @@ new #[Layout('layouts.app')] class extends Component
             <p class="text-sm text-text-secondary">{{ __('contacts.subtitle') }}</p>
         </div>
 
-        @can('create', App\Models\Contact::class)
-            <button type="button" wire:click="openCreateForm" class="crm-btn-primary !w-auto px-5 py-2.5">
-                {{ __('contacts.add') }}
+        <div class="flex flex-wrap items-center gap-2.5">
+            <button
+                type="button"
+                wire:click="export"
+                wire:loading.attr="disabled"
+                class="crm-btn-secondary !w-auto flex items-center gap-2 px-4 py-2.5"
+            >
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span wire:loading.remove wire:target="export">{{ __('contacts.export') }}</span>
+                <span wire:loading wire:target="export">{{ __('contacts.exporting') }}</span>
             </button>
-        @endcan
+
+            @can('create', App\Models\Contact::class)
+                <button
+                    type="button"
+                    wire:click="openImportModal"
+                    class="crm-btn-secondary !w-auto flex items-center gap-2 px-4 py-2.5"
+                >
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    <span>{{ __('contacts.import') }}</span>
+                </button>
+
+                <button type="button" wire:click="openCreateForm" class="crm-btn-primary !w-auto px-5 py-2.5">
+                    {{ __('contacts.add') }}
+                </button>
+            @endcan
+        </div>
     </div>
 
     <div class="crm-card mb-6 space-y-4">
@@ -379,6 +471,76 @@ new #[Layout('layouts.app')] class extends Component
                         <button type="submit" class="crm-btn-primary !w-auto px-5 py-2.5">{{ __('contacts.save') }}</button>
                     </div>
                 </form>
+        </x-ui.modal>
+    @endif
+
+    @if ($showImportModal)
+        <x-ui.modal :title="__('contacts.import_contacts')" onClose="closeImportModal">
+            <div class="space-y-4">
+                <div class="rounded-lg border border-slate-700/60 bg-surface-alt/60 p-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs text-text-secondary">{{ __('contacts.file_requirements') }}</span>
+                        <button
+                            type="button"
+                            wire:click="downloadSample"
+                            class="text-xs font-semibold text-primary hover:underline whitespace-nowrap"
+                        >
+                            {{ __('contacts.download_sample') }}
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="mb-1.5 block text-sm text-text-secondary">{{ __('contacts.select_file') }}</label>
+                    <input
+                        type="file"
+                        wire:model="importFile"
+                        accept=".xlsx,.csv"
+                        class="crm-input file:mr-4 file:rounded-md file:border-0 file:bg-primary/20 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary hover:file:bg-primary/30"
+                    />
+                    @error('importFile') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
+                </div>
+
+                @if ($importSummary)
+                    <div class="space-y-2 rounded-lg border border-slate-700/80 bg-slate-900/50 p-3.5 text-sm">
+                        <div class="flex items-center justify-between text-emerald-400">
+                            <span>{{ __('contacts.imported_count', ['count' => $importSummary['imported']]) }}</span>
+                        </div>
+                        @if ($importSummary['skipped'] > 0)
+                            <div class="text-amber-400">
+                                <span>{{ __('contacts.skipped_count', ['count' => $importSummary['skipped']]) }}</span>
+                            </div>
+                        @endif
+                        @if ($importSummary['limit_reached'])
+                            <div class="font-medium text-red-400">
+                                <span>{{ __('billing.limit_reached', ['metric' => __('billing.metric_contacts')]) }}</span>
+                            </div>
+                        @endif
+                        @if (! empty($importSummary['errors']))
+                            <div class="mt-2 text-xs text-red-300">
+                                <ul class="list-disc space-y-1 ps-4">
+                                    @foreach ($importSummary['errors'] as $err)
+                                        <li>{{ $err }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" wire:click="closeImportModal" class="crm-btn-secondary">{{ __('contacts.cancel') }}</button>
+                    <button
+                        type="button"
+                        wire:click="importContacts"
+                        wire:loading.attr="disabled"
+                        class="crm-btn-primary !w-auto px-5 py-2.5"
+                    >
+                        <span wire:loading.remove wire:target="importContacts">{{ __('contacts.import') }}</span>
+                        <span wire:loading wire:target="importContacts">{{ __('contacts.importing') }}</span>
+                    </button>
+                </div>
+            </div>
         </x-ui.modal>
     @endif
 </div>

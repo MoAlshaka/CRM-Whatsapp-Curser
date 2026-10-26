@@ -3,6 +3,7 @@
 use App\Actions\Orders\CancelOrderAction;
 use App\Actions\Orders\ChangeOrderStatusAction;
 use App\Actions\Orders\CreateOrderAction;
+use App\Actions\Orders\ExportOrdersAction;
 use App\Enums\OrderStatus;
 use App\Livewire\Concerns\WithTableFilters;
 use App\Models\Contact;
@@ -120,6 +121,18 @@ new #[Layout('layouts.app')] class extends Component
             ->all();
     }
 
+    public function export(ExportOrdersAction $action)
+    {
+        $this->authorize('viewAny', Order::class);
+
+        $filters = [
+            'search' => $this->search,
+            'status' => $this->status,
+        ];
+
+        return $action->execute(auth()->user()->tenant, $filters);
+    }
+
     public function with(): array
     {
         $query = Order::query()->with(['contact', 'items']);
@@ -151,9 +164,24 @@ new #[Layout('layouts.app')] class extends Component
             <p class="text-sm text-text-secondary">{{ __('orders.subtitle') }}</p>
             <p class="mt-1 text-sm text-text-secondary">{{ __('orders.flow_hint') }}</p>
         </div>
-        @can('create', App\Models\Order::class)
-            <button type="button" wire:click="openCreateForm" class="crm-btn-primary !w-auto px-5 py-2.5">{{ __('orders.add') }}</button>
-        @endcan
+        <div class="flex flex-wrap items-center gap-2.5">
+            <button
+                type="button"
+                wire:click="export"
+                wire:loading.attr="disabled"
+                class="crm-btn-secondary !w-auto flex items-center gap-2 px-4 py-2.5"
+            >
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span wire:loading.remove wire:target="export">{{ __('orders.export') }}</span>
+                <span wire:loading wire:target="export">{{ __('orders.exporting') }}</span>
+            </button>
+
+            @can('create', App\Models\Order::class)
+                <button type="button" wire:click="openCreateForm" class="crm-btn-primary !w-auto px-5 py-2.5">{{ __('orders.add') }}</button>
+            @endcan
+        </div>
     </div>
 
     <div class="crm-card mb-6 grid gap-4 md:grid-cols-3">
